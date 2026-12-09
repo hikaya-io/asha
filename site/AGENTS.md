@@ -36,13 +36,18 @@ Copied, not imported. The origin is the file in the sibling repo at the time of 
 
 | File here | Origin | Changes |
 |---|---|---|
-| `src/components/ThemeProvider.tsx` | `~/Projects/disha-trails/site/src/components/ThemeProvider.tsx` | none (Prettier only) |
-| `src/components/ThemeToggle.tsx` | `~/Projects/disha-trails/site/src/components/ThemeToggle.tsx` | none (Prettier only) |
+| `src/components/ThemeProvider.tsx` | `~/Projects/disha-trails/site/src/components/ThemeProvider.tsx` | `storageKey="asha-theme"` (the legacy key) |
+| `src/components/ThemeToggle.tsx` | `~/Projects/disha-trails/site/src/components/ThemeToggle.tsx` | class is the legacy `.theme-toggle` instead of utilities |
 | `src/components/Container.tsx` | `~/Projects/disha-trails/site/src/components/Container.tsx` | Prettier line wrap only |
-
+| `src/components/Button.tsx` | `~/Projects/disha-trails/site/src/components/Button.tsx` | variants map to the legacy `.btn` and `.link-btn`; Disha's mono-caps utilities dropped |
+| `src/components/Logo.tsx` | `~/Projects/disha-trails/site/src/components/Logo.tsx` plus `AppIcon.tsx` | Asha icon inlined (copy of `src/app/icon.svg`), legacy `.logo-link`, `.logo`, `.logo-name` classes, wordmark in mono as before |
+| `src/components/layout/SiteHeader.tsx`, `SiteFooter.tsx` | `~/Projects/disha-trails/site/src/components/layout/` (structure only) | markup from `legacy/index.html` and `privacy.html`; footer text switches on the path |
+| `src/lib/seo.ts` | `getSiteUrl`, `ALLOW_INDEXING`, `absoluteUrl` from `~/Projects/disha-trails/site/src/lib/site.ts` | split from `lib/site.ts` to leave that file alone |
+| `src/app/robots.ts`, `sitemap.ts` | `~/Projects/disha-trails/site/src/app/robots.ts`, `sitemap.ts` | sitemap lists `/`, the other airports and `/privacy/` |
+`src/styles/hikaya-tokens.css` is an excerpt of `~/Projects/design-system-tokens/tokens/tokens.css` (f0c058a): only the four colors whose values equal the legacy page's. `src/app/globals.css` is `legacy/styles.css` with the `@font-face` blocks removed and `data-theme` replaced by next-themes' `.dark`/`.light`. Fonts are copies of `legacy/fonts` in `src/app/fonts/` (next/font/local). `public/data/airports.json` is the airport list (default first) the header and sitemap read at build time; the pipeline does not write it yet.
 Tooling files copied from `~/Projects/disha-trails/site`: `postcss.config.mjs`, `prettier.config.mjs`, `vitest.config.mjs`, `eslint.config.mjs` (all unchanged). `next.config.mjs`, `package.json`, `tsconfig.json` and `.gitignore` are adapted from the same repo with the MDX, map and trail parts removed. Dependency versions match disha-trails.
 
-Not copied yet: `Button.tsx` and `Logo.tsx` (disha-trails; `Logo` needs `AppIcon`). Copy them when the header and the inputs are ported, and add a row here. `~/Projects/website-2.0/src/components` has the marketing-family `Button`, `Container` and `Logo`; disha-trails' versions are the match for this look (zinc roles, mono caps buttons).
+`~/Projects/website-2.0/src/components` has the marketing-family `Button`, `Container` and `Logo`; disha-trails' versions are the match for this look (zinc roles, mono caps buttons).
 
 ## Golden outputs
 

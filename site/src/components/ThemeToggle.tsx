@@ -18,7 +18,7 @@ export function ThemeToggle() {
       type="button"
       aria-label={mounted ? `Switch to ${next} theme` : 'Switch theme'}
       onClick={() => setTheme(next)}
-      className="flex min-h-11 min-w-14 items-center justify-center px-3 text-sm text-muted hover:text-ink hover:underline"
+      className="theme-toggle"
     >
       {mounted ? next : '\u00a0'}
     </button>
