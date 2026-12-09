@@ -105,8 +105,7 @@
     "lede": "Tan Son Nhat, Ho Chi Minh City. Enter your landing time to see the likely queue.",
     "tracker_note": "Every arrival the tracker saw at SGN. Times are local. Seats are estimates by aircraft type.",
     "home_passport": "Vietnamese",
-    "holiday_names": "Christmas, New Year, Tet",
-    "ordinary_days_note": "ordinary December days",
+        "ordinary_days_note": "ordinary December days",
     "example_flight_prefix": "HVN"
   },
   "model": {
@@ -115,15 +114,20 @@
       "holiday": 0.9
     },
     "holidayTrafficUplift": 1.1,
+    "holidays": [
+      {"name": "Christmas and New Year", "from": "12-20", "to": "01-03"},
+      {"name": "Tet", "lunar": true, "daysBefore": 10, "daysAfter": 5}
+    ],
     "taxiWalkMin": {
       "narrow": 15,
       "wide": 20
     },
     "deplaneSpreadMin": 15,
-    "capacityPaxPerHour": {
-      "low": 1100,
-      "mid": 1200,
-      "high": 1500
+    "booths": {
+      "min": 6,
+      "max": 30,
+      "clearLineMin": 30,
+      "secondsPerPassenger": {"fast": 65, "mid": 75, "slow": 85}
     },
     "holidayCapacityUplift": 1.15,
     "baseMin": 10,
@@ -134,6 +138,12 @@
       60
     ],
     "defaultBufferMin": 30,
+    "minFlightDays": 10,
+    "verdict": {
+      "bookShare": 0.5,
+      "considerShare": 0.3,
+      "marginMin": 10
+    },
     "fastTrack": {
       "priceNote": "About USD 20 to 50 per person, through resellers. Foreign passports only.",
       "howToBook": "A day ahead on Klook or Trip.com. For night landings, check it covers your hour."

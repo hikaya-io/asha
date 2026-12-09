@@ -12,7 +12,7 @@ also gets airport coordinates for the route map and airline code pairs for the f
 are left out and the site hides them.
 Python 3 standard library only.
 """
-import csv, json, sys, os, shutil, collections, datetime
+import csv, json, sys, os, shutil, collections, datetime, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -101,6 +101,9 @@ def fmt(m): return '%02d:%02d' % (m // 60 % 24, m % 60)
 
 rows = list(csv.DictReader(open(RAW, encoding='utf-8-sig')))
 orig = [dict(r) for r in rows]  # untouched copy for the before table
+# A transponder with no callsign set reports filler such as "@@@@@@@@". Treat a callsign with no letter or digit as missing.
+for r in rows:
+    if not re.search(r'[A-Z0-9]', r['callsign'] or ''): r['callsign'] = ''
 n_raw = len(rows)
 fixes = collections.Counter()
 detail = collections.defaultdict(list)

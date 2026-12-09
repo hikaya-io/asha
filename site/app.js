@@ -18,8 +18,10 @@
       for (var k = 0; k < d.arrivals; k++, i++) {
         prev = (prev + F.m[i]) % 1440;
         var t = tp[F.t[i]], o = T.origin[t[1]], ty = T.type[t[2]];
-        out[i] = { day: d.date, min: prev, cs: t[0], origin: o[0], country: o[1], type: ty[0], wide: ty[1] === 1,
-                   seats: t[3], cls: T.cls[t[4]], conf: T.conf[t[5]], note: T.note[t[6]] };
+        out[i] = {
+          day: d.date, min: prev, cs: t[0], origin: o[0], country: o[1], type: ty[0], wide: ty[1] === 1,
+          seats: t[3], cls: T.cls[t[4]], conf: T.conf[t[5]], note: T.note[t[6]]
+        };
       }
     });
     return out;
@@ -51,44 +53,49 @@
     return a;
   }
 
-  /* True for each minute of the day that falls inside one of the day's data gaps. */
-  function gapMask(day) {
+  /* True for each minute of the day that falls inside one of the day's data gaps, and for `after` more minutes past
+     each gap's end. */
+  function gapMask(day, after) {
     var mask = new Array(DAY).fill(false);
     (day.gaps || []).forEach(function (g) {
-      for (var m = g[0]; m < g[1]; m++) mask[wrap(m)] = true;
+      for (var m = g[0]; m < g[1] + (after || 0); m++) mask[wrap(m)] = true;
     });
     return mask;
   }
 
-  /* Gap minutes take the mean of the other days at that minute. Holiday mode then applies the uplift. */
-  function fillGaps(raws, masks, uplift) {
-    return raws.map(function (a, i) {
-      return a.map(function (v, m) {
-        if (masks[i][m]) {
-          var sum = 0, n = 0;
-          raws.forEach(function (b, j) {
-            if (j !== i && !masks[j][m]) { sum += b[m]; n++; }
-          });
-          v = n ? sum / n : 0;
-        }
-        return v * uplift;
-      });
-    });
+  /* A day's modeled line empties during a gap (no arrivals recorded) and takes about this long to build back up,
+     so its waits are left out until then too. */
+  var WAIT_RECOVERY_MIN = 60;
+
+  /* Values at minute m from the days whose mask is clear there. Missing data is left out, never filled in. Only when
+     no day has data at m (a very short window) are all days used, so the curves stay continuous. */
+  function valuesAt(series, masks, m) {
+    var v = [];
+    series.forEach(function (s, i) { if (!masks[i][m]) v.push(s[m]); });
+    return v.length ? v : series.map(function (s) { return s[m]; });
   }
 
-  /* Fluid queue. Runs two full cycles so the backlog at midnight carries over. Returns wait in minutes per minute of day. */
-  function queueWait(a, capPerHour, base) {
+  /* Fluid queue with booths that follow the line. Every 15 minutes the hall opens enough booths to clear the people
+     already waiting within booths.clearLineMin minutes and keep up with the next hour's expected arrivals
+     (`expected`, the average day), between booths.min and booths.max. Each booth clears 3600 / sec passengers an hour. Runs two full cycles so the line at
+     midnight carries over. Returns { wait, open }: minutes of wait and booths open, per minute of day. */
+  function queueWait(a, expected, sec, booths, base) {
     base = base || 0;
-    var c = capPerHour / 60;
-    var backlog = 0;
-    var wait = new Array(DAY).fill(0);
+    var perBooth = 3600 / sec, line = 0, n = booths.min;
+    var wait = new Array(DAY).fill(0), open = new Array(DAY).fill(0);
     for (var m = 0; m < DAY * 2; m++) {
-      backlog = Math.max(0, backlog + a[m % DAY] - c);
-      if (m >= DAY) wait[m - DAY] = base + backlog / c;
+      var t = m % DAY;
+      if (t % 15 === 0) {
+        var next = 0;
+        for (var j = 0; j < 60; j++) next += expected[(t + j) % DAY];
+        n = Math.max(booths.min, Math.min(booths.max, Math.ceil((next + line * 60 / booths.clearLineMin) / perBooth)));
+      }
+      var c = n * perBooth / 60;
+      line = Math.max(0, line + a[t] - c);
+      if (m >= DAY) { wait[t] = base + line / c; open[t] = n; }
     }
-    return wait;
+    return { wait: wait, open: open };
   }
-
   function mean(list) {
     return list.length ? list.reduce(function (s, v) { return s + v; }, 0) / list.length : 0;
   }
@@ -99,28 +106,40 @@
       return data.flights.filter(function (f) { return f.day === d.date; });
     });
     var raws = byDay.map(function (fl) { return rawArrivals(fl, cfg, holiday); });
-    var masks = data.days.map(gapMask);
+    var masks = data.days.map(function (d) { return gapMask(d, 0); });
+    var waitMasks = data.days.map(function (d) { return gapMask(d, WAIT_RECOVERY_MIN); });
     var uplift = holiday ? cfg.holidayTrafficUplift : 1;
-    var arrivals = fillGaps(raws, masks, uplift);
-    // In peaks the airport opens more counters, so holiday mode raises capacity too.
+    var arrivals = raws.map(function (a) { return a.map(function (v) { return v * uplift; }); });
+    var meanArr = [];
+    for (var m0 = 0; m0 < DAY; m0++) meanArr.push(mean(valuesAt(arrivals, masks, m0)));
+    // In peaks the airport staffs more booths, so holiday mode raises the most booths it can open.
     var k = holiday ? (cfg.holidayCapacityUplift || 1) : 1;
-    var cap = { low: cfg.capacityPaxPerHour.low * k, mid: cfg.capacityPaxPerHour.mid * k, high: cfg.capacityPaxPerHour.high * k };
-    var waits = {
-      low: arrivals.map(function (a) { return queueWait(a, cap.low, cfg.baseMin); }),
-      mid: arrivals.map(function (a) { return queueWait(a, cap.mid, cfg.baseMin); }),
-      high: arrivals.map(function (a) { return queueWait(a, cap.high, cfg.baseMin); })
-    };
-    var meanMid = [], bandLow = [], bandHigh = [], meanArr = [];
-    for (var m = 0; m < DAY; m++) {
-      meanMid.push(mean(waits.mid.map(function (w) { return w[m]; })));
-      bandLow.push(Math.min.apply(null, waits.high.map(function (w) { return w[m]; })));
-      bandHigh.push(Math.max.apply(null, waits.low.map(function (w) { return w[m]; })));
-      meanArr.push(mean(arrivals.map(function (a) { return a[m]; })));
+    var B = cfg.booths, booths = { min: B.min, max: Math.round(B.max * k), clearLineMin: B.clearLineMin || 30 }, sec = B.secondsPerPassenger;
+    function run(s) {
+      var r = arrivals.map(function (a) { return queueWait(a, meanArr, s, booths, cfg.baseMin); });
+      r.open = r.map(function (x) { return x.open; });
+      return r;
     }
-    return {
-      holiday: holiday, days: data.days, arrivals: arrivals, masks: masks, byDay: byDay,
-      waits: waits, meanMid: meanMid, bandLow: bandLow, bandHigh: bandHigh, meanArr: meanArr
+    var runs = { low: run(sec.slow), mid: run(sec.mid), high: run(sec.fast) };
+    var waits = {
+      low: runs.low.map(function (x) { return x.wait; }),
+      mid: runs.mid.map(function (x) { return x.wait; }),
+      high: runs.high.map(function (x) { return x.wait; })
     };
+    var meanOpen = [];
+    for (var m1 = 0; m1 < DAY; m1++) meanOpen.push(mean(valuesAt(runs.mid.open, waitMasks, m1)));
+    var cap = { booths: booths, sec: sec, perBooth: { fast: 3600 / sec.fast, mid: 3600 / sec.mid, slow: 3600 / sec.slow } };
+    var model = {
+      holiday: holiday, days: data.days, arrivals: arrivals, masks: masks, waitMasks: waitMasks, byDay: byDay,
+      waits: waits, cap: cap, meanOpen: meanOpen, meanArr: meanArr
+    };
+    // The wait at each minute across days (median and 10th to 90th percentile at mid settings), for the chart.
+    model.p10Mid = []; model.p50Mid = []; model.p90Mid = []; model.nMid = [];
+    for (var m = 0; m < DAY; m++) {
+      var d = distAt(model, m, "mid");
+      model.p10Mid.push(d.p10); model.p50Mid.push(d.median); model.p90Mid.push(d.p90); model.nMid.push(d.n);
+    }
+    return model;
   }
 
   /* Sum of mean arrivals over the `len` minutes before minute m. */
@@ -130,50 +149,173 @@
     return s;
   }
 
-  /* Verdict rules from the brief. */
-  function verdict(est, risk, worst, tol) {
-    if (est >= tol || risk >= tol + 15) return "book";
-    if (risk >= tol || worst >= tol) return "consider";
-    return "skip";
+  /* Everything the page shows for one landing time. */
+  /* Share of passengers on wide bodies among international flights landing within `buf` minutes of t, across all days.
+     With none in the window it falls back to the whole day. Returns { share, flights, wideFlights }. */
+  function wideMix(model, t, buf) {
+    function tally(all) {
+      var pax = 0, widePax = 0, n = 0, nw = 0;
+      model.byDay.forEach(function (fl) {
+        fl.forEach(function (f) {
+          if (!isInternational(f) || (!all && !inWindow(f.min, t, buf))) return;
+          pax += f.seats; n++;
+          if (f.wide) { widePax += f.seats; nw++; }
+        });
+      });
+      return { share: pax ? widePax / pax : 0, flights: n, wideFlights: nw };
+    }
+    var w = tally(false);
+    return w.flights ? w : tally(true);
+  }
+  /* ---- wait statistics (specs/wait-stats) ----
+     The model keeps one wait curve per day. These functions read the variation between days at one minute instead
+     of averaging first. waits.mid is the assumed capacity; waits.low (slow) and waits.high (fast) are the scenarios. */
+  var SPEED_KEY = { mid: "mid", slow: "low", fast: "high" };
+
+  /* p-th percentile (0 to 1) of a list, interpolating between neighbours (position (n - 1) * p). */
+  function quantile(list, p) {
+    var a = list.slice().sort(function (x, y) { return x - y; });
+    if (!a.length) return NaN;
+    var i = (a.length - 1) * p, f = Math.floor(i), c = Math.ceil(i);
+    return a[f] + (a[c] - a[f]) * (i - f);
   }
 
-  /* Everything the page shows for one landing time. */
-  function evaluate(model, cfg, st) {
-    var walk = walkMin(cfg, st.size === "wide");
-    var hall = wrap(st.t + walk);
-    var est = model.meanMid[hall];
-    var range = {
-      lo: model.bandLow[hall],
-      hi: model.bandHigh[hall]
-    };
-    var risk = 0, riskAt = st.t, worst = 0;
-    for (var L = st.t - st.buf; L <= st.t + st.buf; L++) {
-      var w = model.meanMid[wrap(L + walk)];
-      if (w > risk) { risk = w; riskAt = wrap(L); }
-      var wh = model.bandHigh[wrap(L + walk)];
-      if (wh > worst) worst = wh;
+  /* Minute a passenger reaches immigration: landing + walk + the middle of the deplaning spread. */
+  function hallMin(t, walk, cfg) { return wrap(t + walk + Math.round(cfg.deplaneSpreadMin / 2)); }
+
+  /* Median and 10th and 90th percentile of a list of waits, with how many there are. */
+  function summarize(v) {
+    return { n: v.length, median: quantile(v, 0.5), p10: quantile(v, 0.1), p90: quantile(v, 0.9) };
+  }
+
+  /* The wait at hall minute m across the days with data there. When no day has data, all days are used and
+     noData is true. */
+  function distAt(model, m, speed) {
+    var series = model.waits[SPEED_KEY[speed]], v = [];
+    series.forEach(function (s, i) { if (!model.waitMasks[i][m]) v.push(s[m]); });
+    var d = summarize(v.length ? v : series.map(function (s) { return s[m]; }));
+    d.noData = !v.length;
+    if (d.noData) d.n = 0;
+    return d;
+  }
+
+  /* Share of the time, over days, that the wait at an unknown flight's landing time ran over tol. Each day scores
+     the share of the landing minutes in t +- buf whose hall-minute wait is over tol; minutes inside a gap are left
+     out of that day, and a day with none left is not counted. p is the mean of the scores. x (days with a score of 1)
+     is set only for a window of 0, where p = x / n. over is the median overrun (wait minus tol) among the (day, minute)
+     pairs that ran over, or null when none did. With no usable day anywhere, all days are used (noData). */
+  function countUnknown(model, speed, t, walk, buf, tol, cfg) {
+    var series = model.waits[SPEED_KEY[speed]];
+    function run(honorGaps) {
+      var days = 0, sum = 0, x = 0, ov = [];
+      series.forEach(function (w, i) {
+        var n = 0, over = 0;
+        for (var L = t - buf; L <= t + buf; L++) {
+          var h = hallMin(L, walk, cfg);
+          if (honorGaps && model.waitMasks[i][h]) continue;
+          n++;
+          if (w[h] > tol) { over++; ov.push(w[h] - tol); }
+        }
+        if (!n) return;
+        days++; sum += over / n;
+        if (over === n) x++;
+      });
+      return { n: days, p: days ? sum / days : 0, x: buf === 0 ? x : null, over: ov.length ? quantile(ov, 0.5) : null };
     }
-    var higher = 0;
-    for (var m = 0; m < DAY; m++) if (model.meanMid[m] > est + 0.5) higher++;
+    var r = run(true);
+    if (r.n) { r.noData = false; return r; }
+    r = run(false);
+    r.noData = true;
+    return r;
+  }
+
+  /* One flight's usable landings: for each day it landed with data at its hall minute, that day's wait at the
+     flight's real minute. Returns { landings, n, values: { mid, slow, fast } } with the waits in landing order. */
+  function knownWaits(model, entry, cfg) {
+    var dayIx = {}, out = { landings: entry.landings.length, n: 0, values: { mid: [], slow: [], fast: [] } };
+    model.days.forEach(function (d, i) { dayIx[d.date] = i; });
+    entry.landings.forEach(function (l) {
+      var i = dayIx[l.day];
+      if (i === undefined) return;
+      var h = hallMin(l.min, walkMin(cfg, l.wide), cfg);
+      if (model.waitMasks[i][h]) return;
+      out.n++;
+      Object.keys(SPEED_KEY).forEach(function (k) { out.values[k].push(model.waits[SPEED_KEY[k]][i][h]); });
+    });
+    return out;
+  }
+  /* Days over tol among a flight's usable days: { n, x, p, over }, over being the median overrun on those days or null. */
+  function countKnown(kw, speed, tol) {
+    var v = kw.values[speed], x = 0, ov = [];
+    v.forEach(function (w) { if (w > tol) { x++; ov.push(w - tol); } });
+    return { n: v.length, x: x, p: v.length ? x / v.length : 0, over: ov.length ? quantile(ov, 0.5) : null };
+  }
+
+  /* Book, consider or skip (specs/wait-stats, D12). pBook is the share of time (or days) over the max wait plus
+     verdict.marginMin, p the share over the max wait, pSlow the share over the max wait with the slow scenario.
+     The slow scenario can raise skip to consider (byScenario) and never makes book. */
+  function verdictFrom(pBook, p, pSlow, cfg) {
+    var v = cfg.verdict;
+    if (pBook >= v.bookShare) return { verdict: "book", byScenario: false };
+    if (p >= v.considerShare) return { verdict: "consider", byScenario: false };
+    if (pSlow >= v.bookShare) return { verdict: "consider", byScenario: true };
+    return { verdict: "skip", byScenario: false };
+  }
+
+  /* 95 percent Wilson score interval for x of n. */
+  function wilson(x, n) {
+    if (!n) return { lo: 0, hi: 1 };
+    var z = 1.96, p = x / n, d = 1 + z * z / n;
+    var c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+    return { lo: Math.max(0, c - h), hi: Math.min(1, c + h) };
+  }
+
+  /* Everything the page shows for one landing time or one flight. A flight with at least cfg.minFlightDays usable
+     landings uses only its own days (own); otherwise, and for no flight, the figures are for the landing time. */
+  function evaluate(model, cfg, st) {
+    var known = st.fl && flightIndex()[st.fl];
+    var kw = known ? knownWaits(model, known, cfg) : null;
+    var own = !!(known && kw.n >= cfg.minFlightDays);
+    // The aircraft is never asked for. A chosen flight has its own type; otherwise the walk is the average
+    // of narrow and wide, weighted by the passengers of the flights that land around this time.
+    var t = known ? known.usual : st.t;
+    var buf = own ? 0 : st.buf;
+    var mix = wideMix(model, t, Math.max(st.buf, 15));
+    var wideShare = known ? (known.wide ? 1 : 0) : mix.share;
+    var walk = Math.round(cfg.taxiWalkMin.narrow + (cfg.taxiWalkMin.wide - cfg.taxiWalkMin.narrow) * wideShare);
+    var hall = hallMin(t, walk, cfg);
+    var dist, count = {}, countBook, margin = cfg.verdict.marginMin;
+    if (own) {
+      dist = summarize(kw.values.mid);
+      Object.keys(SPEED_KEY).forEach(function (k) { count[k] = countKnown(kw, k, st.tol); });
+      countBook = countKnown(kw, "mid", st.tol + margin);
+    } else {
+      dist = distAt(model, hall, "mid");
+      Object.keys(SPEED_KEY).forEach(function (k) { count[k] = countUnknown(model, k, t, walk, buf, st.tol, cfg); });
+      countBook = countUnknown(model, "mid", t, walk, buf, st.tol + margin, cfg);
+    }
+    var est = dist.median, higher = 0;
+    for (var m = 0; m < DAY; m++) if (model.p50Mid[m] > est + 0.5) higher++;
     // Mean number of international flights landing in the window, skipping days with a gap in it.
     var counts = [];
     model.days.forEach(function (d, i) {
       var mask = model.masks[i], n = 0, gap = false;
-      for (var x = st.t - st.buf; x <= st.t + st.buf; x++) if (mask[wrap(x)]) gap = true;
+      for (var x = t - buf; x <= t + buf; x++) if (mask[wrap(x)]) gap = true;
       if (gap) return;
       model.byDay[i].forEach(function (f) {
-        if (isInternational(f) && inWindow(f.min, st.t, st.buf)) n++;
+        if (isInternational(f) && inWindow(f.min, t, buf)) n++;
       });
       counts.push(n);
     });
+    var vd = verdictFrom(countBook.p, count.mid.p, count.slow.p, cfg);
     return {
-      walk: walk, hall: hall, est: est, range: range, risk: risk, riskAt: riskAt, worst: worst,
+      t: t, buf: buf, own: own, flightKnown: !!known, landings: known ? known.landings.length : 0, usableLandings: kw ? kw.n : 0,
+      walk: walk, wideShare: wideShare, mix: mix, hall: hall, dist: dist, est: est, range: { lo: dist.p10, hi: dist.p90 },
+      count: count, countBook: countBook, margin: margin, verdict: vd.verdict, byScenario: vd.byScenario,
       before: hourBefore(model, hall, 60),
       share: higher / DAY,
       flightsInWindow: counts.length ? mean(counts) : null,
-      daysCounted: counts.length,
-      verdict: verdict(est, risk, worst, st.tol),
-      hallImputed: model.masks.some(function (mk) { return mk[hall]; })
+      daysCounted: counts.length
     };
   }
 
@@ -182,6 +324,60 @@
     return d <= buf;
   }
 
+  /* ---- holidays ----
+     The airport's model.holidays lists peaks. A rule is either fixed ("from" and "to" as MM-DD) or lunar
+     (the Lunar New Year, with daysBefore and daysAfter around it). Lunar dates come from the browser's own
+     Chinese calendar, so Tet moves every year without anyone editing this file. */
+  var DAY_MS = 86400000;
+  var lunarFmt = null, tetCache = {};
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+    if (!m) return null;
+    var ms = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    return ymd(ms) === s ? ms : null;
+  }
+  function ymd(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  /* First day of the Chinese lunar year in calendar year y, as UTC milliseconds, or null if the browser has no Chinese calendar. */
+  function lunarNewYear(y) {
+    if (y in tetCache) return tetCache[y];
+    var found = null;
+    try {
+      lunarFmt = lunarFmt || new Intl.DateTimeFormat("en-u-ca-chinese-nu-latn", { month: "numeric", day: "numeric", timeZone: "UTC" });
+      for (var d = Date.UTC(y, 0, 15, 12); d < Date.UTC(y, 2, 1) && found == null; d += DAY_MS) {
+        var p = {};
+        lunarFmt.formatToParts(new Date(d)).forEach(function (x) { p[x.type] = x.value; });
+        if (p.month === "1" && p.day === "1") found = d - 12 * 3600000;
+      }
+    } catch (e) { found = null; }
+    return (tetCache[y] = found);
+  }
+  /* The window of one rule that ends on or after ms and starts earliest, as { start, end, anchor } in UTC ms, or null. */
+  function ruleWindow(rule, ms) {
+    var y = new Date(ms).getUTCFullYear(), best = null;
+    for (var yy = y - 1; yy <= y + 1; yy++) {
+      var w = null;
+      if (rule.lunar) {
+        var t = lunarNewYear(yy);
+        if (t != null) w = { start: t - (rule.daysBefore || 0) * DAY_MS, end: t + (rule.daysAfter || 0) * DAY_MS, anchor: t };
+      } else if (rule.from && rule.to) {
+        var f = rule.from.split("-"), e = rule.to.split("-");
+        var endY = rule.to < rule.from ? yy + 1 : yy;
+        w = { start: Date.UTC(yy, +f[0] - 1, +f[1]), end: Date.UTC(endY, +e[0] - 1, +e[1]), anchor: null };
+      }
+      if (w && w.end >= ms && (!best || w.start < best.start)) best = w;
+    }
+    return best;
+  }
+  /* The holiday peak that the date falls in, as { name, start, end, anchor }, or null. */
+  function holidayFor(cfg, date) {
+    var ms = parseDate(date), hit = null;
+    if (ms == null) return null;
+    (cfg.holidays || []).forEach(function (r) {
+      var w = ruleWindow(r, ms);
+      if (!hit && w && w.start <= ms) hit = { name: r.name, start: w.start, end: w.end, anchor: w.anchor };
+    });
+    return hit;
+  }
   /* ------------------------------------------------------------------ */
   /* Part 2. Page                                                        */
   /* ------------------------------------------------------------------ */
@@ -226,6 +422,17 @@
     var p = d.date.split("-");
     return MONTHS[+p[1] - 1] + " " + +p[2];
   }
+  var WD = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  var WD_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  /* Weekday index of a "YYYY-MM-DD" date, 0 = Monday. Calendar arithmetic only, so no time zone applies. */
+  function weekdayOf(date) {
+    var p = String(date).split("-");
+    return (new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay() + 6) % 7;
+  }
+  function median(list) {
+    var a = list.slice().sort(function (x, y) { return x - y; }), n = a.length;
+    return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+  }
   function mins(n) { return Math.round(n) + " min"; }
 
   /* ---- state and hash ---- */
@@ -252,6 +459,16 @@
     return h * 60 + mi;
   }
 
+  /* Today's date at the airport, as YYYY-MM-DD. */
+  function todayLocal() {
+    try {
+      var s = new Intl.DateTimeFormat("en-CA", { timeZone: (AIRPORT && AIRPORT.timezone) || undefined, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      if (parseDate(s) != null) return s;
+    } catch (e) { /* fall through */ }
+    return ymd(Date.now());
+  }
+  function fullMs(ms) { return shortMs(ms) + ", " + new Date(ms).getUTCFullYear(); }
+  function shortMs(ms) { var d = new Date(ms); return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(); }
   function readHash() {
     var p = {};
     location.hash.replace(/^#/, "").split("&").forEach(function (kv) {
@@ -259,21 +476,23 @@
       if (i > 0) p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
     });
     var tol = +p.tol, buf = +p.buf;
+    var wd = WD.indexOf(p.w);
+    if (wd < 0) wd = (new Date().getDay() + 6) % 7;
     var t = parseTime(p.t);
     return {
       f: p.f === "12" || p.f === "24" ? p.f : (storedFormat() || (localHour12() ? "12" : "24")),
       t: t == null ? 16 * 60 : t,
-      day: p.d === "holiday" ? "holiday" : "ordinary",
-      size: p.a === "wide" ? "wide" : "narrow",
+      date: parseDate(p.d) != null ? p.d : todayLocal(),
       tol: CFG.toleranceOptionsMin.indexOf(tol) >= 0 ? tol : CFG.defaultToleranceMin,
       buf: [0, 15, 30, 45].indexOf(buf) >= 0 ? buf : CFG.defaultBufferMin,
-      fl: /^[A-Z0-9]{2,8}$/.test(p.fl || "") ? p.fl : ""
+      fl: /^[A-Z0-9]{2,8}$/.test(p.fl || "") ? p.fl : "",
+      wd: wd
     };
   }
 
   function writeHash(st) {
-    var h = "#t=" + pad(Math.floor(st.t / 60)) + pad(st.t % 60) + "&d=" + st.day + "&a=" + st.size +
-      "&tol=" + st.tol + "&buf=" + st.buf + "&f=" + st.f + (st.fl ? "&fl=" + st.fl : "");
+    var h = "#t=" + pad(Math.floor(st.t / 60)) + pad(st.t % 60) + "&d=" + st.date +
+      "&tol=" + st.tol + "&buf=" + st.buf + "&f=" + st.f + "&w=" + WD[st.wd] + (st.fl ? "&fl=" + st.fl : "");
     try { history.replaceState(null, "", h); } catch (e) { location.hash = h; }
   }
 
@@ -282,6 +501,23 @@
   function modelFor(day) {
     if (!models[day]) models[day] = buildModel(DATA, CFG, day === "holiday");
     return models[day];
+  }
+  /* The holiday peak the chosen date falls in, or null. */
+  function currentHoliday() { return holidayFor(CFG, state.date); }
+  function pct(x) { return Math.round((x - 1) * 100); }
+  /* What a holiday peak does to the figures, in words. */
+  function holidayEffect() {
+    return "passengers +" + pct(CFG.holidayTrafficUplift) + " percent, " + Math.round(CFG.loadFactor.holiday * 100) + " percent of seats filled instead of " +
+      Math.round(CFG.loadFactor.ordinary * 100) + ", and counters +" + pct(CFG.holidayCapacityUplift || 1) + " percent";
+  }
+  function holidayWindowText(h) {
+    return shortMs(h.start) + " to " + shortMs(h.end) + (h.anchor != null ? ", with the lunar new year on " + shortMs(h.anchor) : "");
+  }
+  function renderDayNote() {
+    var h = currentHoliday(), el = $("day-note");
+    if (h) { el.textContent = h.name + " peak (" + holidayWindowText(h) + "): " + holidayEffect() + "."; return; }
+    var names = (CFG.holidays || []).map(function (r) { return r.name; });
+    el.textContent = "Ordinary day." + (names.length ? " Holiday peaks: " + names.join("; ") + ". Pick a date in one to see the effect." : "");
   }
 
   /* ---- inputs ---- */
@@ -296,6 +532,7 @@
     // An unknown number stays in the box next to its error; a known one shows in its IATA form.
     if (state.fl && document.activeElement !== $("in-flight")) $("in-flight").value = flightNo(state.fl);
     $("flight-clear").hidden = !state.fl;
+    if ($("in-date").value !== state.date) $("in-date").value = state.date;
     $("in-t").value = String(Math.min(1425, Math.round(state.t / 15) * 15));
     $("in-t").setAttribute("aria-valuetext", hhmm(state.t));
     $("time-out").textContent = hhmm(state.t);
@@ -305,8 +542,9 @@
       $("in-typed").value = hhmm(state.t);
       setTimeError("");
     }
+    document.querySelectorAll("#wd-chips input").forEach(function (r) { r.checked = +r.value === state.wd; });
     document.querySelectorAll("#inputs input[type=radio]").forEach(function (r) {
-      var cur = { day: state.day, size: state.size, tol: String(state.tol), buf: String(state.buf) }[r.name];
+      var cur = { tol: String(state.tol), buf: String(state.buf) }[r.name];
       r.checked = r.value === cur;
     });
   }
@@ -315,9 +553,10 @@
     var el = e.target;
     if (el.id === "in-t") {
       state.t = +el.value;
-    } else if (el.name === "day") state.day = el.value;
-    else if (el.name === "size") state.size = el.value;
-    else if (el.name === "tol") state.tol = +el.value;
+    } else if (el.id === "in-date") {
+      if (parseDate(el.value) == null) return;
+      state.date = el.value;
+    } else if (el.name === "tol") state.tol = +el.value;
     else if (el.name === "buf") state.buf = +el.value;
     else return;
     update();
@@ -407,9 +646,9 @@
     if (flightsByCs) return flightsByCs;
     flightsByCs = {};
     sortedFlights().forEach(function (f) {
-      if (!isInternational(f)) return;
+      if (!isInternational(f) || !f.cs) return;
       var e = flightsByCs[f.cs] || (flightsByCs[f.cs] = { cs: f.cs, no: flightNo(f.cs), origin: f.origin, type: f.type, wide: f.wide, landings: [] });
-      e.landings.push({ day: f.day, min: f.min });
+      e.landings.push({ day: f.day, min: f.min, wide: f.wide });
     });
     Object.keys(flightsByCs).forEach(function (k) {
       var e = flightsByCs[k], first = e.landings[0].min;
@@ -444,30 +683,84 @@
     if (eg) $("in-flight").placeholder = "e.g. " + eg.no;
   }
 
-  /* Choosing a flight sets the landing time and aircraft size. With 3 or more days of landings it
-     also sets early/late to cover how far its landings strayed from the usual time. */
+  /* Choosing a flight sets the landing time, and its aircraft type sets the walk to immigration. With 3 or more days of landings it
+     also sets early/late to the smallest choice that covers 80 percent of its landings. */
   function applyFlight(e) {
     state.fl = e.cs;
     state.t = e.usual;
-    state.size = e.wide ? "wide" : "narrow";
-    if (e.landings.length >= 3) {
-      var bufs = [0, 15, 30, 45];
-      state.buf = bufs.filter(function (b) { return b >= e.spread; })[0];
-      if (state.buf == null) state.buf = 45;
-    }
+    if (e.landings.length >= 3) state.buf = suggestedBuf(e, e.usual);
     update();
   }
 
+  var BUFS = [0, 15, 30, 45];
+  /* Minutes between each landing of a flight and time t, negative when it landed earlier. */
+  function offsetsFrom(e, t) {
+    return e.landings.map(function (l) { return wrap(l.min - t + DAY / 2) - DAY / 2; });
+  }
+  function covered(offs, buf) { return offs.filter(function (d) { return Math.abs(d) <= buf; }).length; }
+  /* The smallest early/late choice that covers at least 80 percent of the flight's landings, or the largest. */
+  function suggestedBuf(e, t) {
+    var offs = offsetsFrom(e, t);
+    for (var i = 0; i < BUFS.length; i++) if (covered(offs, BUFS[i]) >= 0.8 * offs.length) return BUFS[i];
+    return BUFS[BUFS.length - 1];
+  }
+  /* A small strip under the early/late choices: each past landing of the chosen flight as a dot around the landing
+     time, the chosen window shaded, and how many landings it covers. Landings more than an hour off sit at the edge. */
+  function renderBufHint() {
+    var host = $("buf-hint"), e = state.fl && flightIndex()[state.fl];
+    if (!e || e.landings.length < 3 || (last && last.ev.own)) { host.hidden = true; host.innerHTML = ""; return; }
+    host.hidden = false;
+    var offs = offsetsFrom(e, state.t), n = offs.length, R = 60;
+    var w = Math.max(220, $("buf-hint").clientWidth || 300), h = 34, pl = 6, pr = 6, iw = w - pl - pr;
+    var X = function (d) { return pl + (Math.max(-R, Math.min(R, d)) + R) / (2 * R) * iw; };
+    var out = '<svg width="' + w + '" height="' + (h + 14) + '" viewBox="0 0 ' + w + " " + (h + 14) + '" aria-hidden="true">';
+    if (state.buf > 0) out += '<rect class="win" x="' + X(-state.buf) + '" y="2" width="' + (X(state.buf) - X(-state.buf)) + '" height="' + (h - 4) + '"/>';
+    out += '<line class="grid" x1="' + pl + '" x2="' + (w - pr) + '" y1="' + (h / 2) + '" y2="' + (h / 2) + '"/>';
+    out += '<line class="you" x1="' + X(0) + '" x2="' + X(0) + '" y1="2" y2="' + (h - 2) + '"/>';
+    // Stack dots that fall on the same spot so each landing stays visible.
+    var seen = {};
+    offs.slice().sort(function (a, b) { return a - b; }).forEach(function (d) {
+      var x = Math.round(X(d) / 5) * 5, k = seen[x] = (seen[x] || 0) + 1;
+      var y = h / 2 + (k % 2 ? -1 : 1) * Math.floor(k / 2) * 5;
+      out += '<circle class="' + (Math.abs(d) <= state.buf ? "you-dot" : "dot") + '" cx="' + X(d) + '" cy="' + Math.max(3, Math.min(h - 3, y)) + '" r="3"/>';
+    });
+    [-R, -30, 0, 30, R].forEach(function (v, i) {
+      out += '<text class="tick" x="' + X(v) + '" y="' + (h + 11) + '" text-anchor="' + (i === 0 ? "start" : i === 4 ? "end" : "middle") + '">' +
+        (v === 0 ? "your time" : (v > 0 ? "+" : "\u2212") + Math.abs(v)) + "</text>";
+    });
+    out += "</svg>";
+    var c = covered(offs, state.buf), sug = suggestedBuf(e, state.t), far = offs.filter(function (d) { return Math.abs(d) > R; }).length;
+    var text = state.buf + " min covers " + c + " of " + n + " past landings (" + Math.round(c / n * 100) + " percent).";
+    if (sug !== state.buf) text += " " + sug + " min would cover " + covered(offs, sug) + ".";
+    if (far) text += " " + far + " landed more than an hour off, shown at the edges.";
+    host.innerHTML = out + '<p class="hint">' + esc(text) + "</p>";
+  }
   function flightMessage() {
     var msg = $("flight-msg");
     if (!state.fl) { msg.textContent = ""; return; }
     var e = flightIndex()[state.fl];
     if (!e) { msg.textContent = ""; return; }
-    var times = e.landings.map(function (l) { return hhmm(l.min); }).join(", ");
+    var n = e.landings.length;
     msg.textContent = e.no + (e.origin ? " from " + (airportName(e.origin) || e.origin) : "") + ", " + (e.type || "aircraft unknown") + (e.wide ? " (wide)" : "") +
-      ". Landed " + times + "." + (e.landings.length < 3 ? " Too few days to judge how early or late it runs." : " Early/late set to cover that spread.");
+      ". Usually lands " + hhmm(e.usual) + ", based on " + n + " landing" + (n === 1 ? "" : "s") + "." + (n < 3 ? " Too few to judge how early or late it runs." : "");
   }
 
+  /* Why a typed flight is not in the list: a domestic or cargo flight (no immigration), a partial number, or not in the data. */
+  function flightMiss(raw) {
+    var q = normFlight(raw), other = null, idx = flightIndex();
+    sortedFlights().forEach(function (f) {
+      if (f.cs && (normFlight(f.cs) === q || normFlight(flightNo(f.cs)) === q)) other = f;
+    });
+    if (other) {
+      var no = flightNo(other.cs);
+      if (other.cls === "domestic") return no + " is a domestic flight, so its passengers do not go through immigration.";
+      if (other.cls === "cargo") return no + " is a cargo flight, so it carries no passengers.";
+      return no + " is in the data, but its route could not be confirmed as international.";
+    }
+    var starts = Object.keys(idx).filter(function (k) { return normFlight(idx[k].no).indexOf(q) === 0 || k.indexOf(q) === 0; });
+    if (q && starts.length) return starts.length + " international flight" + (starts.length === 1 ? "" : "s") + " start with \u201c" + raw + "\u201d. Pick one from the list.";
+    return "\u201c" + raw + "\u201d did not land at " + DATA.home + " in the last " + DATA.days.length + " days of data. Set the landing time below.";
+  }
   function wireFlight() {
     var inp = $("in-flight");
     fillFlightList();
@@ -478,7 +771,7 @@
       if (e) { $("flight-err").hidden = true; if (e.cs !== state.fl || final) applyFlight(e); }
       else if (final) {
         if (state.fl) { state.fl = ""; update(); }
-        $("flight-err").textContent = "\u201c" + raw + "\u201d is not in the last " + DATA.days.length + " days of data. Set the landing time below.";
+        $("flight-err").textContent = flightMiss(raw);
         $("flight-err").hidden = false;
       }
     }
@@ -502,11 +795,15 @@
     sortedFlights().forEach(function (f) {
       if (isInternational(f) && f.origin && ap[f.origin]) by[f.origin] = (by[f.origin] || 0) + 1;
     });
-    routesFC = { type: "FeatureCollection", features: Object.keys(by).map(function (o) {
-      var a = ap[o];
-      return { type: "Feature", properties: { id: o, label: o, title: o + ", " + (a[3] || a[2]) + ": " + by[o] + " flight" + (by[o] === 1 ? "" : "s") + " in the data" },
-        geometry: { type: "LineString", coordinates: [[a[1], a[0]], [h[1], h[0]]] } };
-    }) };
+    routesFC = {
+      type: "FeatureCollection", features: Object.keys(by).map(function (o) {
+        var a = ap[o];
+        return {
+          type: "Feature", properties: { id: o, label: o, title: o + ", " + (a[3] || a[2]) + ": " + by[o] + " flight" + (by[o] === 1 ? "" : "s") + " in the data" },
+          geometry: { type: "LineString", coordinates: [[a[1], a[0]], [h[1], h[0]]] }
+        };
+      })
+    };
     return routesFC;
   }
 
@@ -557,25 +854,67 @@
 
   var VERDICT_TEXT = { book: "Book fast track", consider: "Worth considering", skip: "Skip it" };
 
+  /* A share as "about N%" in whole percent; a share above 0 and under half a percent reads "under 1%". */
+  function pctText(p) { return p > 0 && p < 0.005 ? "under 1%" : "about " + Math.round(p * 100) + "%"; }
+  function dayText(n) { return n + " day" + (n === 1 ? "" : "s"); }
+
+  /* The number the verdict uses (R4.4). An unknown flight with an early/late window gets a share of the time over the
+     last N days; a known flight, or a window of 0, gets a count of days. `c` is one entry of ev.count. */
+  function countSentence(c, ev, st, thr) {
+    thr = thr || st.tol;
+    // Over the max wait plus the margin (the book test, D12) names both, so the number on the card is the one that decided.
+    var over = thr === st.tol ? thr + " min" : thr + " min (your " + st.tol + " min max wait plus " + ev.margin + ")";
+    var win = ev.buf > 0 ? "between " + hhmm(ev.t - ev.buf) + " and " + hhmm(ev.t + ev.buf) : "at " + hhmm(ev.t);
+    if (!ev.own && ev.buf > 0) {
+      return "Landing " + win + ", the wait ran over " + over + " <strong>" + pctText(c.p) + "</strong> of the time over the last " + dayText(c.n) + ".";
+    }
+    return "On <strong>" + c.x + " of the last " + dayText(c.n) + "</strong>, " + (ev.own ? "passengers on " + flightNo(st.fl) : "people landing " + win) +
+      " waited over " + over + ".";
+  }
+  /* How far over the max wait it ran, typically, on the days (or minutes) that ran over; empty when none did. */
+  function overrunLine(c) {
+    if (c.over === null || c.over === undefined) return "";
+    var n = Math.round(c.over);
+    return "When it ran over, it was typically <strong>" + (n < 1 ? "under 1 min" : n + " min") + "</strong> over your max wait.";
+  }
+  /* The same as a clause for the line under the verdict word ("it ran over ..."). */
+  function countClause(c, ev) {
+    return !ev.own && ev.buf > 0 ? "it ran over " + pctText(c.p) + " of the time" : "it ran over on " + c.x + " of the last " + dayText(c.n);
+  }
+  var SCEN_LABEL = {
+    slow: "If immigration handles fewer passengers an hour than assumed, or flights are fuller (an assumption, not data)",
+    fast: "If immigration handles more passengers an hour than assumed, or flights are emptier (an assumption, not data)"
+  };
+
   function renderCard(ev, st, model) {
     var ft = CFG.fastTrack || {};
-    var lines = [];
-    lines.push("Likely wait <strong>" + mins(ev.est) + "</strong> against your " + st.tol + " min limit.");
-    if (st.buf > 0 && ev.risk - ev.est < 1) {
-      lines.push("Landing up to " + st.buf + " min early or late barely changes it.");
-    } else if (st.buf > 0) {
-      var rel = wrap(ev.riskAt - st.t + DAY / 2) - DAY / 2;
-      lines.push("Land " + Math.abs(rel) + " min " + (rel < 0 ? "early" : "late") + " (" + hhmm(ev.riskAt) + ") and it could reach <strong>" + mins(ev.risk) + "</strong>.");
+    var lines = [], d = ev.dist, nDays = DATA.days.length;
+    lines.push("Likely wait <strong>" + mins(ev.est) + "</strong>, between " + Math.round(d.p10) + " and " + Math.round(d.p90) + " min on 8 days in 10" +
+      (d.noData ? "" : " (" + dayText(d.n) + ")") + ". Your max wait is " + st.tol + " min.");
+    if (d.noData) lines.push("No tracker data for this time on any day, so these figures use all days.");
+    // The line that decided the verdict: book is decided at the max wait plus the margin, consider and skip at the max wait.
+    lines.push(ev.verdict === "book" ? countSentence(ev.countBook, ev, st, st.tol + ev.margin) : countSentence(ev.count.mid, ev, st));
+    var over = overrunLine(ev.count.mid);
+    if (over && ev.count.mid.p >= 0.01) lines.push(over);
+    ["slow", "fast"].forEach(function (k) {
+      lines.push(SCEN_LABEL[k] + ": " + countSentence(ev.count[k], ev, st).replace(/<\/?strong>/g, "").replace(/^./, function (c) { return c.toLowerCase(); }));
+    });
+    if (ev.flightKnown) {
+      var no = flightNo(st.fl);
+      if (ev.own) lines.push("These figures use only the " + dayText(ev.usableLandings) + " " + no + " landed, at its time each day. The landing time and early/late choice above do not change them.");
+      else lines.push(no + " has " + ev.usableLandings + " usable landing" + (ev.usableLandings === 1 ? "" : "s") + " in the data, fewer than the " + CFG.minFlightDays + " needed for its own figures. These are the figures for landing at its usual time, " + hhmm(ev.t) + ".");
     }
-    if (ev.verdict === "consider" && ev.risk < st.tol && ev.worst >= st.tol) {
-      lines.push("On a bad day with fewer counters open: up to <strong>" + mins(ev.worst) + "</strong>.");
+    var why = "";
+    if (ev.byScenario) {
+      why = '<p class="verdict-why">Usually under your max wait (' + esc(countClause(ev.count.mid, ev)) + "), but if immigration handles fewer passengers an hour than assumed, " +
+        esc(countClause(ev.count.slow, ev)) + ".</p>";
     }
 
     var gapMinutes = 0;
     model.masks.forEach(function (mk) { mk.forEach(function (g) { if (g) gapMinutes++; }); });
-    var conf = "Based on " + DATA.days.length + " day" + (DATA.days.length === 1 ? "" : "s") + " of flight data (" +
-      DATA.days.map(shortDate).join(", ") + "). " + nf(gapMinutes) + " minutes were missing and filled from other days" +
-      (ev.hallImputed ? ", and your time is one of the filled ones" : "") + ". Holiday adjustment is " + (model.holiday ? "on" : "off") + ".";
+    var conf = "Based on the last " + nDays + " day" + (nDays === 1 ? "" : "s") + " of flight data (up to " + (DATA.window_days || 90) + "). " +
+      (gapMinutes ? nf(gapMinutes) + " minutes had no tracker data. Each day is left out where its data is missing" +
+        (!ev.own && !d.noData && d.n < nDays ? ", so your time uses " + d.n + " of the " + nDays + " days" : "") + ". " : "") + (model.holiday ? currentHoliday().name + " peak adjustment is on (" + holidayEffect() + ")." : "No holiday adjustment on this date.");
 
     var steps = ["skip", "consider", "book"].map(function (k) {
       return '<li' + (k === ev.verdict ? ' class="on" aria-current="true"' : "") + ">" +
@@ -584,14 +923,14 @@
 
     $("card").className = "card v-" + ev.verdict;
     $("card").innerHTML =
-      '<div class="card-top"><div><p class="label">landing at ' + hhmm(st.t) + "</p>" +
+      '<div class="card-top"><div><p class="label">' + (ev.own ? esc(flightNo(st.fl)) + ", usually landing at " : "landing at ") + hhmm(ev.t) + "</p>" +
       '<h2 class="verdict">' + VERDICT_TEXT[ev.verdict] + "</h2></div>" +
-      '<ol class="scale" aria-hidden="true">' + steps + "</ol></div>" +
+      '<ol class="scale" aria-hidden="true">' + steps + "</ol></div>" + why +
       '<ul class="why plain">' + lines.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ul>";
     $("ft").innerHTML =
       "<div><dt>fast track price</dt><dd>" + esc(ft.priceNote) + "</dd></div>" +
       "<div><dt>how to book</dt><dd>" + esc(ft.howToBook) + "</dd></div>" +
-      "<div><dt>confidence " + infoTip("conf", "confidence", esc(conf), true) + "</dt><dd>" + DATA.days.length + " day" + (DATA.days.length === 1 ? "" : "s") + " of flight data</dd></div>";
+      "<div><dt>confidence " + infoTip("conf", "confidence", esc(conf), true) + "</dt><dd>" + nDays + " day" + (nDays === 1 ? "" : "s") + " of flight data</dd></div>";
   }
 
   /* An "i" button whose help text shows on hover and on focus (so a tap works too). Escape hides it. */
@@ -608,16 +947,16 @@
   function renderTiles(ev, st) {
     var fl = ev.flightsInWindow;
     var flText = fl == null ? "n/a" : (Math.round(fl * 10) / 10).toString();
-    var win = st.buf === 0 ? "at " + hhmm(st.t) : hhmm(st.t - st.buf) + " to " + hhmm(st.t + st.buf);
+    var win = ev.buf === 0 ? "at " + hhmm(ev.t) : hhmm(ev.t - ev.buf) + " to " + hhmm(ev.t + ev.buf);
     $("tiles").innerHTML =
-      tile("est", "wait", Math.round(ev.est) + " min", "range " + Math.round(ev.range.lo) + " to " + Math.round(ev.range.hi),
-        "Middle capacity scenario on an average sample day. The range runs from the best day with high capacity to the worst day with low capacity.") +
+      tile("est", "wait", Math.round(ev.est) + " min", "8 days in 10: " + Math.round(ev.range.lo) + " to " + Math.round(ev.range.hi),
+        "The median wait at your time across the recent days of data. The range is the 10th to 90th percentile of those days, so it shows how much the wait changes from day to day under one capacity estimate.") +
       tile("before", "hour before", "~" + nf(round10(ev.before)), "passengers",
-        "International passengers reaching immigration in the hour before you, on an average sample day. They are the queue ahead of you.") +
+        "International passengers reaching immigration in the hour before you, on an average day. They are the queue ahead of you.") +
       tile("fl", "flights", flText, win,
-        "International flights landing in your early/late window, averaged per sample day.") +
+        "International flights landing in your early/late window, on an average day.") +
       tile("rank", "busier times", Math.round(ev.share * 100) + "%", "of the day",
-        "Share of the day with a longer modeled wait than at your time.");
+        "Share of the day with a longer median wait than at your time.");
   }
 
   /* ---- charts ---- */
@@ -664,11 +1003,11 @@
 
   /* Shaded buffer window and the marker for the user's time. Splits in two if it wraps midnight. */
   function windowAndMarker(sc, ev, st) {
-    var lo = ev.hall - st.buf, hi = ev.hall + st.buf, out = "";
+    var lo = ev.hall - ev.buf, hi = ev.hall + ev.buf, out = "";
     function rect(a, b) {
       return '<rect class="win" x="' + sc.x(a) + '" y="' + M.t + '" width="' + Math.max(1.5, sc.x(b) - sc.x(a)) + '" height="' + sc.ih + '"/>';
     }
-    if (st.buf > 0) {
+    if (ev.buf > 0) {
       if (lo < 0) { out += rect(0, hi) + rect(DAY + lo, DAY); }
       else if (hi > DAY) { out += rect(lo, DAY) + rect(0, hi - DAY); }
       else out += rect(lo, hi);
@@ -681,7 +1020,7 @@
     var anchor = ev.hall > DAY * 0.8 ? "end" : "start";
     var tx = anchor === "end" ? x - 5 : x + 5;
     return '<line class="you" x1="' + x + '" x2="' + x + '" y1="' + M.t + '" y2="' + (H - M.b) + '"/>' +
-      '<text class="you-label" x="' + tx + '" y="' + (M.t + 11) + '" text-anchor="' + anchor + '">You: lands ' + hhmm(ev.hall - ev.walk) + '</text>';
+      '<text class="you-label" x="' + tx + '" y="' + (M.t + 11) + '" text-anchor="' + anchor + '">You: lands ' + hhmm(ev.t) + '</text>';
   }
 
   function setupInteraction(host, sc, readoutEl, readoutFor, defaultMin, slot) {
@@ -719,10 +1058,21 @@
     show(null);
   }
 
+  /* How the hall minute is reached, for the chart summaries: the walk, plus the middle of the deplaning spread. */
+  function walkText(ev) {
+    return ev.walk + " min walk after landing at " + hhmm(ev.t) + ", plus about " + Math.round(CFG.deplaneSpreadMin / 2) + " min for your place in the plane. The front and back of the plane differ by up to " + CFG.deplaneSpreadMin + " min";
+  }
   function svgOpen(w, titleId, title, descId, desc) {
     return '<svg xmlns="' + SVGNS + '" width="' + w + '" height="' + H + '" viewBox="0 0 ' + w + " " + H +
       '" role="img" tabindex="0" aria-labelledby="' + titleId + " " + descId + '" focusable="true">' +
       '<title id="' + titleId + '">' + esc(title) + '</title><desc id="' + descId + '">' + esc(desc) + "</desc>";
+  }
+
+  /* Quiet and busy day at a slot: the 10th and 90th percentile of the days with data, so one odd day does not pin a dot to the floor or ceiling. */
+  function slotSpread(vals, imp, s) {
+    var known = [];
+    vals.forEach(function (v, d) { if (!imp[s][d]) known.push(v[s]); });
+    return known.length ? { lo: quantile(known, 0.1), hi: quantile(known, 0.9) } : null;
   }
 
   function chart1(model, ev, st) {
@@ -735,19 +1085,26 @@
       for (var s = 0; s < slots; s++) { var t = 0; for (var i = 0; i < per; i++) t += a[s * per + i]; v.push(t); }
       return v;
     });
-    var meanVals = [], imputedSlot = [], dayImp = [];
+    // A day with a gap anywhere in a 15-minute slot is left out of that slot's bar and dots (dayImp[slot][day]).
+    var meanVals = [], dayImp = [], slotDays = [];
     for (var s = 0; s < slots; s++) {
-      meanVals.push(mean(dayVals.map(function (v) { return v[s]; })));
       var flags = model.masks.map(function (mk) {
         for (var i = 0; i < per; i++) if (mk[s * per + i]) return true;
         return false;
       });
       dayImp.push(flags);
-      imputedSlot.push(flags.some(Boolean));
+      var known = dayVals.filter(function (v, di) { return !flags[di]; }).map(function (v) { return v[s]; });
+      slotDays.push(known.length);
+      meanVals.push(mean(known.length ? known : dayVals.map(function (v) { return v[s]; })));
     }
-    var maxV = 0;
-    dayVals.forEach(function (v) { v.forEach(function (x) { if (x > maxV) maxV = x; }); });
-    var ymax = niceMax(maxV * 1.05);
+    var anyLeftOut = slotDays.some(function (n) { return n < nDays; });
+    // Scale to the bars and to the busy-day dots, so no dot is drawn clipped at the top edge.
+    var dotCap = 0;
+    for (var q = 0; q < slots; q++) {
+      var sp0 = slotSpread(dayVals, dayImp, q);
+      if (sp0 && sp0.hi > dotCap) dotCap = sp0.hi;
+    }
+    var ymax = niceMax(Math.max(Math.max.apply(null, meanVals) * 1.1, dotCap) * 1.05);
     var sc = makeScales(w, ymax);
     var bw = Math.max(1, sc.iw / slots - 1);
 
@@ -757,23 +1114,22 @@
     var desc = "Bar chart over 24 hours starting at " + hhmm(0) + ". Busiest 15 minutes are " + hhmm(peak * per) + " to " + hhmm((peak + 1) * per) +
       " with about " + nf(round10(meanVals[peak])) + " passengers. At your time, " + hhmm(yourSlot * per) + ", the average is about " + nf(round10(meanVals[yourSlot])) + ".";
 
-    var out = svgOpen(w, "c1t", "Passengers reaching immigration per 15 minutes", "c1d", desc);
-    out += '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="hatch-line"/></pattern></defs>';
+    var out = svgOpen(w, "c1t", "Passengers arriving at immigration by time of day", "c1d", desc);
     out += axes(sc, ymax, "Passengers per 15 min", w);
     out += windowAndMarker(sc, ev, st);
     for (var k = 0; k < slots; k++) {
       var x = sc.x(k * per) + 0.5, y = sc.y(meanVals[k]);
       var h = Math.max(0, H - M.b - y);
       out += '<rect class="bar" x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '"/>';
-      if (imputedSlot[k]) out += '<rect class="bar-hatch" x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '"/>';
     }
-    // Day marks: small dots, skipped where that day's value was filled in.
+    // Day marks: a quiet and a busy day (10th and 90th percentile) at each time, skipping days with missing data there.
     if (nDays > 1) {
       for (var k2 = 0; k2 < slots; k2++) {
-        for (var d = 0; d < nDays; d++) {
-          if (dayImp[k2][d]) continue;
-          out += '<circle class="dot" cx="' + (sc.x(k2 * per) + bw / 2 + 0.5) + '" cy="' + sc.y(dayVals[d][k2]) + '" r="2"/>';
-        }
+        var sp = slotSpread(dayVals, dayImp, k2);
+        if (!sp) continue;
+        var cx = sc.x(k2 * per) + bw / 2 + 0.5;
+        out += '<circle class="dot" cx="' + cx + '" cy="' + sc.y(sp.lo) + '" r="2"/>';
+        if (sp.hi !== sp.lo) out += '<circle class="dot" cx="' + cx + '" cy="' + sc.y(sp.hi) + '" r="2"/>';
       }
     }
     out += markerLine(sc, ev);
@@ -781,135 +1137,315 @@
     out += "</svg>";
     host.innerHTML = out;
 
-    var hatchNote = imputedSlot.some(Boolean) ? " Hatched bars include minutes filled in from other days." : "";
-    var shaded = st.buf > 0 ? " The shaded band is your " + st.buf + " minute buffer." : "";
-    $("summary1").textContent = desc + shaded + hatchNote;
+    // The visible summary gives the key values in bold; the chart's own description (desc) keeps the full detail for screen readers.
+    var B = function (t) { return "<strong>" + esc(t) + "</strong>"; };
+    var yours = meanVals[yourSlot], share = meanVals[peak] ? Math.round(yours / meanVals[peak] * 100) : 0;
+    var walkNote = walkText(ev);
+    var sum1 = "You reach immigration at about " + B(hhmm(ev.hall)) + " (" + walkNote + "). " +
+      "In the 15 minutes from " + B(hhmm(yourSlot * per)) + ", about " + B(nf(round10(yours)) + " passengers") + " arrive, " +
+      (yourSlot === peak ? "the busiest time of day." : B(share + " percent") + " of the busiest time.") +
+      " The busiest 15 minutes are " + B(hhmm(peak * per) + " to " + hhmm((peak + 1) * per)) + ", with about " + B(nf(round10(meanVals[peak])) + " passengers") + ".";
+    if (ev.buf > 0) sum1 += " The shaded band is your " + ev.buf + " minute early/late window.";
+    if (anyLeftOut) sum1 += " Where the tracker missed part of a day, that day is left out of the average at those times.";
+    $("summary1").innerHTML = sum1;
 
     function readout(m, isDefault) {
       var s = Math.floor(m / per);
-      var parts = model.days.map(function (d, i) {
-        return shortDate(d) + ": " + nf(round10(dayVals[i][s])) + (dayImp[s][i] ? " (filled in)" : "");
-      });
+      var sp = slotSpread(dayVals, dayImp, s), lo = sp ? sp.lo : NaN, hi = sp ? sp.hi : NaN;
       return "<strong>" + (isDefault ? "Your time, " : "") + hhmm(s * per) + " to " + hhmm((s + 1) * per) + "</strong>: about " + nf(round10(meanVals[s])) +
-        " passengers on average. " + esc(parts.join("; ")) + ".";
+        " passengers on average over " + (slotDays[s] && slotDays[s] < nDays ? slotDays[s] + " of the last " : "the last ") + nDays + " day" + (nDays === 1 ? "" : "s") + (isFinite(lo) && nDays > 1 ? ", from " + nf(round10(lo)) + " on a quiet day to " + nf(round10(hi)) + " on a busy one." : ".");
     }
     setupInteraction(host, sc, $("readout1"), readout, ev.hall, per);
   }
 
+  /* How early or late the chosen flight has landed, one dot per day in the data, against its usual (median) landing time.
+     The data has no schedule, so "early" and "late" mean earlier or later than the flight usually lands. */
+  function chart3() {
+    var block = $("chart3-block"), e = state.fl && flightIndex()[state.fl];
+    if (!e) { block.hidden = true; return; }
+    block.hidden = false;
+    $("c3-title").textContent = "How early or late " + e.no + " lands";
+    var host = $("chart3"), w = Math.max(280, host.clientWidth);
+    if (e.landings.length < 2) {
+      host.innerHTML = "";
+      $("summary3").textContent = e.no + " landed once in the last " + DATA.days.length + " days, so there is nothing to compare it with.";
+      return;
+    }
+    var days = DATA.days.map(function (d) { return d.date; }), n = days.length;
+    var devs = e.landings.map(function (l) { return { day: l.day, d: wrap(l.min - e.usual + DAY / 2) - DAY / 2 }; });
+    var worst = devs.reduce(function (m, x) { return Math.max(m, Math.abs(x.d)); }, 0);
+    var ymax = niceMax(Math.max(worst * 1.15, 15));
+    var iw = w - M.l - M.r, ih = H - M.t - M.b;
+    var X = function (i) { return M.l + (n > 1 ? i / (n - 1) : 0.5) * iw; };
+    var Y = function (v) { return M.t + ih / 2 - (v / ymax) * (ih / 2); };
+    var early = devs.filter(function (x) { return x.d < -5; }).length, late = devs.filter(function (x) { return x.d > 5; }).length;
+    var onTime = devs.length - early - late;
+    var avgAbs = devs.reduce(function (t, x) { return t + Math.abs(x.d); }, 0) / devs.length;
+    var desc = e.no + " landed " + devs.length + " times in the last " + n + " days. " + early + " earlier than usual by more than 5 minutes, " +
+      onTime + " within 5 minutes, " + late + " later by more than 5 minutes. The biggest gap from the usual time is " + Math.round(worst) + " minutes.";
+    var out = svgOpen(w, "c3t", e.no + " landing time against its usual time", "c3d", desc);
+    [-ymax, -ymax / 2, 0, ymax / 2, ymax].forEach(function (v) {
+      out += '<line class="grid" x1="' + M.l + '" x2="' + (w - M.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>' +
+        '<text class="tick" x="' + (M.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v > 0 ? "+" : "") + Math.round(v) + "</text>";
+    });
+    out += '<line class="mid" x1="' + M.l + '" x2="' + (w - M.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+    [0, n - 1].forEach(function (i) {
+      out += '<text class="tick" x="' + X(i) + '" y="' + (H - M.b + 18) + '" text-anchor="' + (i === 0 ? "start" : "end") + '">' + esc(shortDate({ date: days[i] })) + "</text>";
+    });
+    out += '<text class="axis-title" x="' + (M.l + iw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Day</text>';
+    out += '<text class="axis-title" transform="translate(12 ' + (M.t + ih / 2) + ') rotate(-90)" text-anchor="middle">Minutes early (-) or late (+)</text>';
+    devs.forEach(function (x) {
+      var i = days.indexOf(x.day);
+      if (i >= 0) out += '<circle class="you-dot" cx="' + X(i) + '" cy="' + Y(x.d) + '" r="4"><title>' + esc(shortDate({ date: x.day }) + ": " + (x.d === 0 ? "usual time" : Math.abs(Math.round(x.d)) + " min " + (x.d < 0 ? "early" : "late"))) + "</title></circle>";
+    });
+    out += "</svg>";
+    host.innerHTML = out;
+    var B = function (t) { return "<strong>" + esc(t) + "</strong>"; };
+    $("summary3").innerHTML = "Usually lands " + B(hhmm(e.usual)) + ". Over " + B(devs.length + " landings") + ": " + B(early + " early") + ", " + B(onTime + " within 5 minutes") + ", " +
+      B(late + " late") + ". On average it lands " + B(Math.round(avgAbs) + " minutes") + " from its usual time, and at most " + B(Math.round(worst) + " minutes") + ".";
+  }
   function chart2(model, ev, st) {
     var host = $("chart2");
     var w = Math.max(280, host.clientWidth);
-    var maxMid = Math.max.apply(null, model.meanMid);
-    var ymax = niceMax(Math.max(maxMid * 1.2, st.tol * 2, Math.min(ev.range.hi, st.tol * 4)) * 1.05);
+    var med = model.p50Mid, lo = model.p10Mid, hi = model.p90Mid;
+    var maxMed = Math.max.apply(null, med), maxHi = Math.max.apply(null, hi);
+    var ymax = niceMax(Math.max(maxMed * 1.2, st.tol * 2, Math.min(maxHi, st.tol * 4)) * 1.05);
     var clip = function (v) { return Math.min(v, ymax); };
-    var clipped = Math.max.apply(null, model.bandHigh) > ymax;
+    var clipped = maxHi > ymax;
     var sc = makeScales(w, ymax);
+    var nDays = model.days.length;
 
     var peak = 0;
-    model.meanMid.forEach(function (v, i) { if (v > model.meanMid[peak]) peak = i; });
+    med.forEach(function (v, i) { if (v > med[peak]) peak = i; });
     var over = 0;
-    model.meanMid.forEach(function (v) { if (v >= st.tol) over++; });
-    var desc = "Line chart of modeled wait over 24 hours starting at " + hhmm(0) + ". The middle scenario peaks at about " + Math.round(model.meanMid[peak]) +
-      " minutes around " + hhmm(peak) + ". The wait is at or above your " + st.tol + " minute limit for " + (Math.round(over / 6) / 10) +
-      " hours of the day. At your time the estimate is " + Math.round(ev.est) + " minutes.";
+    med.forEach(function (v) { if (v >= st.tol) over++; });
+    var desc = "Line chart of the median wait over 24 hours starting at " + hhmm(0) + ", across the last " + nDays + " days. The median peaks at about " + Math.round(med[peak]) +
+      " minutes around " + hhmm(peak) + ", with 8 days in 10 between " + Math.round(lo[peak]) + " and " + Math.round(hi[peak]) + ". The median is at or above your " + st.tol + " minute max wait for people reaching immigration during " + (Math.round(over / 6) / 10) +
+      " hours of the day. At your time the median is " + Math.round(ev.est) + " minutes.";
 
-    var out = svgOpen(w, "c2t", "Modeled queue wait over the day", "c2d", desc);
+    var out = svgOpen(w, "c2t", "Immigration wait by landing time", "c2d", desc);
     out += axes(sc, ymax, "Wait (minutes)", w);
     out += windowAndMarker(sc, ev, st);
     var top = [], bottom = [], line = [];
     for (var m = 0; m < DAY; m += 5) {
-      top.push(sc.x(m) + "," + sc.y(clip(model.bandHigh[m])));
-      bottom.unshift(sc.x(m) + "," + sc.y(clip(model.bandLow[m])));
-      line.push(sc.x(m) + "," + sc.y(model.meanMid[m]));
+      top.push(sc.x(m) + "," + sc.y(clip(hi[m])));
+      bottom.unshift(sc.x(m) + "," + sc.y(clip(lo[m])));
+      line.push(sc.x(m) + "," + sc.y(med[m]));
     }
     out += '<polygon class="band" points="' + top.join(" ") + " " + bottom.join(" ") + '"/>';
     var ty = sc.y(st.tol);
     out += '<line class="tol" x1="' + M.l + '" x2="' + (w - M.r) + '" y1="' + ty + '" y2="' + ty + '"/>' +
-      '<text class="tol-label" x="' + (w - M.r - 4) + '" y="' + (ty - 5) + '" text-anchor="end">Your limit: ' + st.tol + " min</text>";
+      '<text class="tol-label" x="' + (w - M.r - 4) + '" y="' + (ty - 5) + '" text-anchor="end">Your max wait: ' + st.tol + " min</text>";
     out += '<polyline class="mid" points="' + line.join(" ") + '"/>';
     out += markerLine(sc, ev);
-    out += '<circle class="you-dot" cx="' + sc.x(ev.hall + 0.5) + '" cy="' + sc.y(ev.est) + '" r="4.5"/>';
+    out += '<circle class="you-dot" cx="' + sc.x(ev.hall + 0.5) + '" cy="' + sc.y(clip(ev.est)) + '" r="4.5"/>';
     out += '<rect class="cursor" y="' + M.t + '" height="' + sc.ih + '" visibility="hidden"/>';
     out += "</svg>";
     host.innerHTML = out;
-    $("summary2").textContent = desc + " The dashed line is your limit. The shaded band around the line is the range between scenarios." + (clipped ? " The band runs off the top of the chart where the low-capacity scenario builds a backlog beyond " + ymax + " minutes." : "");
+    var B = function (t) { return "<strong>" + esc(t) + "</strong>"; };
+    var walkNote = walkText(ev);
+    // Stretches of the day (by time reaching immigration) when the median wait is at or over the max wait, rounded to 5 minutes.
+    var runs = [], first = -1, k2;
+    for (k2 = 0; k2 < DAY; k2++) {
+      var hot = med[k2] >= st.tol;
+      if (hot && first < 0) first = k2;
+      if (!hot && first >= 0) { runs.push([first, k2]); first = -1; }
+    }
+    if (first >= 0) runs.push([first, DAY]);
+    if (runs.length > 1 && runs[0][0] === 0 && runs[runs.length - 1][1] === DAY) {
+      runs[0][0] = runs.pop()[0] - DAY;
+    }
+    // Stretches less than 15 minutes apart read as one.
+    for (var q2 = runs.length - 1; q2 > 0; q2--) if (runs[q2][0] - runs[q2 - 1][1] < 15) { runs[q2 - 1][1] = runs[q2][1]; runs.splice(q2, 1); }
+    var r5 = function (m) { return Math.round(m / 5) * 5; };
+    var longText;
+    if (!runs.length) longText = "The median wait stays under your max wait all day.";
+    else if (over >= DAY) longText = "The median wait is at or over your max wait all day.";
+    else if (runs.length <= 3) longText = "The median wait is at or over your max wait for people reaching immigration " +
+      runs.map(function (r) { return B("from " + hhmm(r5(r[0])) + " to " + hhmm(r5(r[1]))); }).join(" and ") + ".";
+    else longText = "The median wait is at or over your max wait in " + runs.length + " separate stretches, " + B(Math.round(over / 6) / 10 + " hours") + " in total.";
+    var sum2 = "At about " + B(hhmm(ev.hall)) + " (" + walkNote + ") the median wait is " + B(Math.round(ev.est) + " minutes") + ", " +
+      (ev.est >= st.tol ? "at or over" : "under") + " your " + B(st.tol + " minute") + " max wait, with about " + B(Math.round(model.meanOpen[ev.hall]) + " of " + model.cap.booths.max + " booths") + " open. " + longText +
+      " The longest median wait is about " + B(Math.round(med[peak]) + " minutes") + ", for people reaching immigration at " + B(hhmm(peak)) + "." +
+      " The line is the median across " + B(nDays + " day" + (nDays === 1 ? "" : "s")) + ". The shaded band is the middle 80 percent of those days (10th to 90th percentile). It shows how much days differ under one capacity estimate, and it does not include the chance that immigration clears more or fewer passengers an hour than assumed." +
+      (clipped ? " The band is cut off at " + ymax + " minutes." : "");
+    $("summary2").innerHTML = sum2;
 
     function readout(m, isDefault) {
-      return "<strong>" + (isDefault ? "Your time, reaching the hall at " : "") + hhmm(m) + "</strong>: wait about " + Math.round(model.meanMid[m]) +
-        " min (range " + Math.round(model.bandLow[m]) + " to " + Math.round(model.bandHigh[m]) + " min).";
+      return "<strong>" + (isDefault ? "Your time, reaching the hall at " : "") + hhmm(m) + "</strong>: median wait " + Math.round(med[m]) +
+        " min, middle 80 percent of days " + Math.round(lo[m]) + " to " + Math.round(hi[m]) + " min (about " + Math.round(model.meanOpen[m]) + " booths open).";
     }
     setupInteraction(host, sc, $("readout2"), readout, ev.hall, 1);
   }
 
   /* ---- table ---- */
 
-  function renderTable(model, st) {
-    var rows = [];
+  /* The pipeline's notes are written for the data, so the table gives a plain reason for any flight that is not high confidence. */
+  var CONF_RANK = { high: 0, medium: 1, low: 2 };
+  function confReason(note) {
+    var n = String(note || ""), out = [];
+    if (/no type or route/.test(n)) out.push("charter operator, aircraft and route unknown");
+    else if (/type unknown/.test(n)) out.push("aircraft unknown, seats guessed");
+    if (/flight_no_heuristic|foreign_carrier/.test(n)) out.push("route not confirmed");
+    if (/coverage gap/.test(n)) out.push("near a gap in the tracker data");
+    return out;
+  }
+  function renderTable(model, st, ev) {
     var lf = model.holiday ? CFG.loadFactor.holiday : CFG.loadFactor.ordinary;
     var upl = model.holiday ? CFG.holidayTrafficUplift : 1;
-    var gapDays = [];
+    var gapDays = 0, nDays = 0, byFlight = {};
     model.days.forEach(function (d, i) {
+      if (weekdayOf(d.date) !== st.wd) return;
+      nDays++;
       var hasGap = false;
       for (var x = st.t - 60; x <= st.t + 60; x++) if (model.masks[i][wrap(x)]) hasGap = true;
-      if (hasGap) gapDays.push(shortDate(d));
+      if (hasGap) gapDays++;
       model.byDay[i].forEach(function (f) {
-        if (isInternational(f) && inWindow(f.min, st.t, 60)) rows.push({ d: d, f: f });
+        if (!isInternational(f) || !inWindow(f.min, st.t, 60)) return;
+        (byFlight[f.cs] || (byFlight[f.cs] = [])).push(f);
       });
     });
-    rows.sort(function (a, b) {
-      return a.d.date < b.d.date ? -1 : a.d.date > b.d.date ? 1 : a.f.min - b.f.min;
+    // One row per flight number: the same flight lands at about the same time on each of these weekdays.
+    var rows = Object.keys(byFlight).map(function (cs) {
+      var list = byFlight[cs];
+      return {
+        cs: cs, list: list, f: list[list.length - 1], min: Math.round(median(list.map(function (f) { return f.min; }))),
+        seats: mean(list.map(function (f) { return f.seats; }))
+      };
     });
-    $("table-sub").textContent = "Flights that landed within 60 minutes of " + hhmm(st.t) + " on the sample days. Passenger counts are seats times load factor" +
-      (model.holiday ? ", with the holiday load factor" : "") + ", not counted passengers.";
+    rows.sort(function (a, b) { return a.min - b.min; });
+    var wdName = WD_NAMES[st.wd];
+    $("table-sub").textContent = "Flights that usually land on a " + wdName + " within 60 minutes of " + hhmm(st.t) + ". Based on " + nDays + " " + wdName + (nDays === 1 ? "" : "s") + " of data. Est. passengers are seats times a load factor" +
+      (model.holiday ? " (the holiday one)" : "") + " and are not counted passengers.";
+    if (ev && ev.mix && ev.mix.flights) {
+      $("table-sub").textContent += " Around your landing time " + ev.mix.wideFlights + " of " + ev.mix.flights + " international flights (" + Math.round(ev.mix.share * 100) +
+        "% of passengers) are wide bodies. " + (ev.flightKnown ? "Your flight's own aircraft type sets your walk to immigration (" + ev.walk + " min)." :
+          "That mix sets your walk to immigration at " + ev.walk + " min, between " + CFG.taxiWalkMin.narrow + " for narrow bodies and " + CFG.taxiWalkMin.wide + " for wide bodies.");
+    }
     var tb = document.querySelector("#flight-table tbody");
     pinnedRow = null;
     if (!rows.length) {
-      tb.innerHTML = '<tr><td colspan="7">No international flights in this window on the sample days.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="6">No international flights in this window on ' + wdName + "s.</td></tr>";
     } else {
       tb.innerHTML = rows.map(function (r) {
         var f = r.f;
-        var low = /low/i.test(String(f.conf || ""));
-        return "<tr" + (f.origin ? ' data-o="' + esc(f.origin) + '" tabindex="0"' : "") + (f.cs === st.fl ? ' class="mine"' : "") + "><td>" + esc(dayLabel(r.d)) + "</td><td>" + hhmm(f.min) + "</td><td>" + esc(flightNo(f.cs)) + "</td><td>" +
+        var conf = "high", reasons = [];
+        r.list.forEach(function (x) {
+          var c = String(x.conf || "high").toLowerCase();
+          if ((CONF_RANK[c] || 0) > CONF_RANK[conf]) conf = c;
+          confReason(x.note).forEach(function (t) { if (reasons.indexOf(t) < 0) reasons.push(t); });
+        });
+        var confCell = conf === "low" ? '<span class="flag">Low</span>' : conf === "medium" ? "Medium" : "High";
+        if (conf !== "high" && reasons.length) confCell += ": " + esc(reasons.join("; "));
+        return "<tr" + (f.origin ? ' data-o="' + esc(f.origin) + '" tabindex="0"' : "") + (r.cs === st.fl ? ' class="mine"' : "") + "><td>" + hhmm(r.min) + "</td><td>" + esc(r.cs ? flightNo(r.cs) : "No callsign") + "</td><td>" +
           (f.origin ? esc(f.origin) + (f.country ? ", " + esc(f.country) : "") : "Unknown") + "</td><td>" + (esc(f.type) || "Unknown") + (f.wide ? " (wide)" : "") + '</td><td class="num">' +
-          nf(f.seats * lf) + "</td><td>" + (low ? '<span class="flag">Low confidence</span>' + (f.note ? " " + esc(f.note) : "") : "Normal") + "</td></tr>";
+          nf(r.seats * lf) + "</td><td>" + confCell + "</td></tr>";
       }).join("");
     }
-    var note = "";
-    if (gapDays.length) note = "No flight data for part of this window on " + gapDays.join(", ") + ". The table has fewer flights than really landed. The charts fill that gap from other days.";
-    if (upl !== 1) note += (note ? " " : "") + "The holiday multiplier (" + upl + ") applies to the charts, not to this table.";
-    $("table-note").textContent = note;
+    var note = rows.length ? "Each flight is listed once, at its usual landing time. " : "";
+    if (gapDays) note += "No flight data for part of this window on " + (nDays === 1 ? "the " + wdName : gapDays + " of the " + nDays + " " + wdName + "s") + ". The table has fewer flights than really landed. The charts leave those days out at these times.";
+    if (upl !== 1) note += (note ? " " : "") + "The holiday multiplier (" + upl + ") applies to the charts only.";
+    $("table-note").textContent = note.trim();
     var near = {};
     rows.forEach(function (r) { if (r.f.origin) near[r.f.origin] = true; });
     renderMap(st, Object.keys(near));
   }
 
   /* ---- how this works ---- */
+  /* Each peak's next or current window, counted from the chosen date. */
+  function holidayList() {
+    var ms = parseDate(state.date);
+    var parts = (CFG.holidays || []).map(function (r) {
+      var w = ruleWindow(r, ms);
+      if (!w) return "";
+      return r.name + " (" + fullMs(w.start) + " to " + fullMs(w.end) + (w.anchor != null ? ", lunar new year on " + shortMs(w.anchor) : "") + ")";
+    }).filter(Boolean);
+    return parts.length ? "The next peaks from your date are " + parts.join("; ") + "." : "This airport has no holiday peaks set.";
+  }
+
+  /* How far the slow scenario moves the peak, against the range at the same peak, from the model itself. */
+  function capacityFacts(model) {
+    if (!model.capFacts) {
+      var sec = CFG.booths.secondsPerPassenger, pk = 0, slowPeak = 0;
+      model.p50Mid.forEach(function (v, i) { if (v > model.p50Mid[pk]) pk = i; });
+      for (var m = 0; m < DAY; m++) slowPeak = Math.max(slowPeak, distAt(model, m, "slow").median);
+      model.capFacts = { less: Math.round((1 - sec.mid / sec.slow) * 100), slowPeak: slowPeak, midP90: model.p90Mid[pk], midPeak: model.p50Mid[pk] };
+    }
+    return model.capFacts;
+  }
+  function rangeNote() {
+    var f = capacityFacts(last.model), sec = CFG.booths.secondsPerPassenger;
+    return "<strong>The range shows how days differ, under one capacity estimate.</strong> It is the middle 80 percent of the days in the data, and it holds no allowance for immigration clearing more or fewer passengers an hour than assumed. That assumption moves the wait more than the range does: with officers at " +
+      sec.slow + " seconds a passenger instead of " + sec.mid + " (" + f.less + " percent less capacity), the median wait at the busiest time is " + Math.round(f.slowPeak) + " minutes. At the assumed speed the median there is " + Math.round(f.midPeak) +
+      " minutes and the 90th percentile " + Math.round(f.midP90) + (f.slowPeak > f.midP90 ? ", so the lower capacity lands above the top of the range." : ".");
+  }
+  function scenarioNote() {
+    var sec = CFG.booths.secondsPerPassenger;
+    return "<strong>The scenarios are assumptions, not data.</strong> The page repeats the count with " + sec.slow + " seconds a passenger (" + Math.round((1 - sec.mid / sec.slow) * 100) + " percent less capacity) and with " + sec.fast + " seconds (" + Math.round((sec.mid / sec.fast - 1) * 100) +
+      " percent more). Fuller or emptier flights act the same way, because they change passengers an hour against capacity. The scenarios never change the median, the range or the chart. The slow one can raise a skip to consider, and never to book.";
+  }
+  /* Why "book" is rare under the current capacity assumption (R7.8). The peak is the highest median wait of an ordinary day. */
+  function bookNote() {
+    var mg = CFG.verdict.marginMin, peak = Math.max.apply(null, modelFor("ordinary").p50Mid);
+    var never = (CFG.toleranceOptionsMin || []).filter(function (t) { return t + mg >= peak; });
+    return "<strong>Book is rare under these assumptions.</strong> The page says book only when the usual wait is at least " + mg + " minutes over your max wait, so a close call reads worth considering. " +
+      "At the assumed capacity the highest median wait on an ordinary day is " + (Math.round(peak * 10) / 10) + " minutes" +
+      (never.length ? ", so a max wait of " + (never.length > 1 ? never.slice(0, -1).join(", ") + " or " + never[never.length - 1] : never[0]) + " minutes never gets a book on an ordinary day." : ".") +
+      " That rests on the capacity assumption, which has no measured peak wait behind it, and travel sources describe longer queues. If real waits are longer, the capacity is the number to fix, not the cutoff.";
+  }
+  function sampleNote() {
+    var ev = last.ev, c = ev.verdict === "book" ? ev.countBook : ev.count.mid;
+    var thr = ev.verdict === "book" ? "your max wait plus " + ev.margin + " minutes" : "your max wait";
+    if (ev.own || ev.buf === 0) {
+      var w = wilson(c.x, c.n);
+      return "<strong>" + c.n + " days is a limit.</strong> On " + c.x + " of " + dayText(c.n) + " the wait ran over " + thr + ". With " + dayText(c.n) + ", the true share of days could plausibly be anywhere from " + Math.round(w.lo * 100) + " to " + Math.round(w.hi * 100) + " percent (a 95 percent Wilson interval). More days narrow it.";
+    }
+    return "<strong>The share rests on " + dayText(c.n) + ".</strong> For a landing time with an early/late window it averages each day's share of minutes over " + thr + ", so it is not a count of days and no interval is given. Pick a window of 0 min, or a flight number, to see a count of days with its interval.";
+  }
 
   function renderHow() {
     var days = DATA.days;
-    var dates = days.map(function (d) { return dayLabel(d); }).join(", ");
+    var windowDays = DATA.window_days || 90;
+    var n = days.length;
     var gaps = [];
-    days.forEach(function (d) {
-      (d.gaps || []).forEach(function (g) { gaps.push(shortDate(d) + " " + hhmm(g[0]) + " to " + hhmm(g[1])); });
-    });
-    var cap = CFG.capacityPaxPerHour;
+    days.forEach(function (d) { (d.gaps || []).forEach(function (g) { gaps.push(g); }); });
+    var bo = CFG.booths;
+    var lfo = Math.round(CFG.loadFactor.ordinary * 100);
+    var lfh = Math.round(CFG.loadFactor.holiday * 100);
+    var gapMin = 0;
+    gaps.forEach(function (g) { gapMin += g[1] - g[0]; });
+    var steps = [
+      "<strong>Find the flights.</strong> Volunteers around the world run small radio receivers that pick up the positions of aircraft overhead. A public archive collects those tracks each day. We pull out the flights that landed here.",
+      "<strong>Sort them.</strong> Each flight's number tells us where it came from and what type of aircraft it was. We keep the international arrivals, because only they go through immigration.",
+      "<strong>Estimate the passengers.</strong> The tracker gives the aircraft type, not a passenger count, so we guess the seats from the type (for example about 180 for an A320 and about 300 for an A330), using the airline's own layout where we know it. We assume " + lfo + " percent of seats are filled on an ordinary day and " + lfh + " percent in a holiday peak.",
+      "<strong>Walk to immigration.</strong> Passengers reach the hall " + CFG.taxiWalkMin.narrow + " minutes after landing from a narrow body and " + CFG.taxiWalkMin.wide + " from a wide body (more doors to clear, a longer taxi and walk), spread over " + CFG.deplaneSpreadMin + " minutes. Each flight in the data carries its own type, so the charts use the right delay for every flight. You are never asked for your aircraft. If you enter a flight number, its type is used. Otherwise your walk is the average of the two, weighted by the passengers on the flights that land around your time, and the flights table shows that mix.",
+      "<strong>Open the booths.</strong> Every 15 minutes the hall opens enough passport booths to keep up with the next hour's expected arrivals and to clear the people already waiting within " + (bo.clearLineMin || 30) + " minutes. It keeps at least " + bo.min + " open and can open at most " + bo.max + ". Each officer takes about " + bo.secondsPerPassenger.mid + " seconds per passenger, so one booth clears about " + Math.round(3600 / bo.secondsPerPassenger.mid) + " an hour.",
+      "<strong>Run the queue.</strong> Each minute, new passengers join the line and the open booths clear what they can. Anyone not cleared stays in the line. The wait is " + (CFG.baseMin || 0) + " minutes to walk to the booth and be processed, plus the time the line takes to clear.",
+      "<strong>Count the days.</strong> The model keeps one wait curve for each day of data. For your landing time it reads each day's wait at the minute you would reach immigration: your landing, plus the walk, plus about " + Math.round(CFG.deplaneSpreadMin / 2) + " minutes for your place in the plane. The likely wait is the median of those days, and the range is their 10th to 90th percentile. All days count the same, whatever the weekday. If you enter a flight number that has landed on at least " + CFG.minFlightDays + " days, only the days that flight landed count, at the time it landed each day. Otherwise the figures are for your landing time.",
+      "<strong>Give a recommendation.</strong> The page counts how often the wait ran over your max wait. For a landing time with an early/late window, it is the share of the minutes in the window, averaged over the days. For a flight, or a window of 0, it is the share of days. It says to book fast track when the wait ran more than " + CFG.verdict.marginMin + " minutes over your max wait for " + Math.round(CFG.verdict.bookShare * 100) + " percent or more of the time or days. At " + Math.round(CFG.verdict.considerShare * 100) + " percent or more over your max wait it says to consider it, and below that it says skip. The card also gives the typical overrun on the days it ran over. If immigration handled fewer passengers an hour, so that the slow scenario would reach the book level, it says to consider it and tells you why. The scenario never raises it to book."
+    ];
+    var dataLine = "<strong>It is a " + windowDays + "-day rolling window.</strong> The page uses the last " + windowDays + " days of flights. Every morning the newest day is added and the oldest drops off, so the result follows recent traffic. The newest day is usually yesterday, because the archive publishes about a day late and today's flights are not in it yet." +
+      (n < windowDays ? " The page holds " + n + " day" + (n === 1 ? "" : "s") + " so far, so one unusual day still moves the result. It settles as more days are added." : "");
     var items = [
-      "<strong>Passengers are estimated, not counted.</strong> Each flight's seats are multiplied by a load factor (" + Math.round(CFG.loadFactor.ordinary * 100) +
-        " percent on ordinary days, " + Math.round(CFG.loadFactor.holiday * 100) + " percent in holiday peaks). Passengers reach the hall " + CFG.taxiWalkMin.narrow +
-        " minutes (narrow body) or " + CFG.taxiWalkMin.wide + " minutes (wide body) after touchdown, spread over " + CFG.deplaneSpreadMin + " minutes.",
-      "<strong>The flight list is incomplete.</strong> It comes from ADS-B tracking, which misses some flights. Touchdown times are estimates.",
-      "<strong>Only " + days.length + " day" + (days.length === 1 ? "" : "s") + " of data:</strong> " + esc(dates) + ". These are " + (SITE.ordinary_days_note || "ordinary days") + ". Holiday peaks (" + (SITE.holiday_names || "public holidays") + ") are the ordinary days times a multiplier of " +
-        CFG.holidayTrafficUplift + ", plus a higher load factor. That multiplier is an assumption.",
-      gaps.length ? "<strong>Data gaps:</strong> " + esc(gaps.join("; ")) + ". Those minutes use the average of the other days and are hatched in the first chart." : "",
-      "<strong>Capacity is an assumption.</strong> The model clears " + nf(cap.low) + ", " + nf(cap.mid) + " or " + nf(cap.high) + " passengers per hour (low, middle, high). The line uses the middle value. No published figure exists, so these are calibrated against reported peak waits. Holiday mode raises capacity by " + Math.round(((CFG.holidayCapacityUplift || 1) - 1) * 100) + " percent, because the airport adds staff in peaks. Staffing at night may be lower than the model assumes.",
-      "<strong>The recommendation rule.</strong> Book fast track if the typical wait at your time reaches your limit or the typical wait in your early or late window is 15 minutes or more over it; consider it if the typical wait in that window, or the worst-day wait with fewer counters open, reaches your limit; otherwise skip it.",
-      "<strong>One queue.</strong> Foreign and " + (SITE.home_passport || "national") + " passport lanes differ. The model treats everyone as one queue, so a foreign passport holder may wait longer or shorter than shown.",
-      "<strong>Not official data.</strong> The airport and immigration authorities do not publish these figures. Treat the result as a guide."
+      rangeNote(),
+      scenarioNote(),
+      bookNote(),
+      sampleNote(),
+      dataLine,
+      "<strong>Holiday peaks.</strong> The landing date decides whether a peak applies, so you do not pick it. " + holidayList() + " In a peak the model multiplies the passengers by " + CFG.holidayTrafficUplift + ", fills " + lfh + " percent of seats instead of " + lfo + ", and raises counter capacity by " + pct(CFG.holidayCapacityUplift || 1) + " percent. These three numbers are assumptions, because the data holds no real holiday days yet. Tet is found from the lunar calendar in your browser, so it moves each year. It can be a day off the official Vietnamese date, and the days around it are a judgment call.",
+      gaps.length ? "<strong>Some hours are missing.</strong> A receiver sometimes goes offline and misses flights. Across these days that left " + gaps.length + " stretch" + (gaps.length === 1 ? "" : "es") + " of 90 minutes or more with no flights recorded (" + nf(gapMin) + " minutes in all). Nothing is filled in. Each figure uses only the days with data at that time. The wait leaves a day out until " + WAIT_RECOVERY_MIN + " minutes after its gap ends, because the modeled line takes about that long to build up again." : "",
+      "<strong>Some flights are missed.</strong> Receivers lose some aircraft on final approach, and landing times are estimates. Seats are estimates by aircraft type and are not counted passengers.",
+      "<strong>Capacity is an assumption.</strong> The airport does not publish how many booths it has or how fast officers work. The model uses at most " + bo.max + " booths and " + bo.secondsPerPassenger.mid + " seconds per passenger (" + bo.secondsPerPassenger.fast + " fast, " + bo.secondsPerPassenger.slow + " slow), chosen so that waits fall within those reported by travel guides. What matters is passengers an hour against what the booths clear an hour, so the number of booths, seconds per passenger, seats and how full the flights are all move the same ratio. Holiday mode raises the most booths by " + pct(CFG.holidayCapacityUplift || 1) + " percent for extra staff.",
+      "<strong>How to check capacity.</strong> Time a few real waits in the busiest hour of the day, from joining the queue to the booth, and note the passport type. A handful of timings at the peak fixes capacity better than any other number. The page has no form for them yet.",
+      "<strong>One queue.</strong> Foreign and " + (SITE.home_passport || "national") + " passport lanes differ, but the model treats everyone as one line. A foreign passport holder may wait longer or shorter than shown.",
+      "<strong>Not official data.</strong> The airport and immigration authorities do not publish these figures. Use the result as a guide."
     ].filter(Boolean);
-    $("how-body").innerHTML = '<ul class="plain">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>" +
-      '<p>Flight data: ' + esc(DATA.source) + ". Generated " + esc(DATA.generated) + ".</p>" +
-      '<p>Data licenses and credits are on the <a href="privacy.html#credits">privacy page</a>.</p>' +
-      "<p>The wait comes from a simple queue. Passengers arrive minute by minute, the counters clear a fixed number per minute, and anyone not cleared joins a backlog that carries across midnight. Wait is a base of " + (CFG.baseMin || 0) + " minutes to walk and clear the counter, plus the backlog divided by the clearing rate.</p>";
+    $("how-body").innerHTML = "<p>The page estimates how long the immigration line will be when you land. It works from the flights that actually arrived on recent days, so a landing time that is busy on those days shows a longer wait.</p>" +
+      '<ol class="plain method-steps">' + steps.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ol>" +
+      '<h4 class="h-small sub">What to keep in mind</h4>' +
+      '<ul class="plain">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>" +
+      "<p>Flight data: " + esc(DATA.source) + ". Generated " + esc(DATA.generated) + ".</p>" +
+      '<p>The technical details are in the <a href="https://github.com/hikaya-io/asha#readme">project readme</a>. Data licenses and credits are on the <a href="privacy.html#credits">privacy page</a>.</p>';
     var src = CFG.sources || [];
     $("sources").innerHTML = src.length ? src.map(function (s) {
       return '<li><a href="' + esc(s.url) + '" rel="noopener">' + esc(s.label) + "</a></li>";
@@ -954,6 +1490,7 @@
     if (!last) return;
     chart1(last.model, last.ev, state);
     chart2(last.model, last.ev, state);
+    chart3();
   }
 
   /* ---- all data ---- */
@@ -977,9 +1514,9 @@
   }
 
   function matching() {
-    var cls = $("f-cls").value, day = $("f-day").value;
+    var cls = $("f-cls").value, wd = $("f-day").value;
     return sortedFlights().filter(function (f) {
-      return (cls === "all" || f.cls === cls) && (day === "all" || f.day === day);
+      return (cls === "all" || f.cls === cls) && (wd === "all" || String(weekdayOf(f.day)) === wd);
     });
   }
 
@@ -994,7 +1531,7 @@
 
   function renderDaySummary() {
     if (!daySummary) buildDaySummary();
-    $("day-summary").innerHTML = (DATA.days || []).map(function (d) {
+    $("day-summary").innerHTML = (DATA.days || []).slice(-7).reverse().map(function (d) {
       var o = daySummary[d.date] || { flights: 0, seats: 0 };
       var g = d.gaps || [];
       var gapText = g.length ? g.length + (g.length === 1 ? " gap" : " gaps") + " (" +
@@ -1006,11 +1543,8 @@
 
   function renderAll(rows) {
     if (!allBuilt) {
-      var days = {};
-      (DATA.days || []).forEach(function (d) { days[d.date] = true; });
-      sortedFlights().forEach(function (f) { days[f.day] = true; });
-      $("f-day").innerHTML = '<option value="all">All days</option>' + Object.keys(days).sort().map(function (d) {
-        return '<option value="' + esc(d) + '">' + esc(d) + "</option>";
+      $("f-day").innerHTML = '<option value="all">All days</option>' + WD_NAMES.map(function (n, i) {
+        return '<option value="' + i + '">' + n + "</option>";
       }).join("");
       allBuilt = true;
       rows = true;
@@ -1019,11 +1553,8 @@
     if (!rows) return;
     var list = matching();
     var shown = list.slice(0, MAX_ROWS);
-    var dayObj = {};
-    (DATA.days || []).forEach(function (d) { dayObj[d.date] = d; });
     $("all-table").querySelector("tbody").innerHTML = shown.length ? shown.map(function (f) {
-      var d = dayObj[f.day];
-      return "<tr><td>" + esc(d ? dayLabel(d) : f.day) + "</td><td>" + esc(localTime(f)) + "</td><td>" + esc(f.cs) + "</td><td>" +
+      return "<tr><td>" + WD_NAMES[weekdayOf(f.day)].slice(0, 3) + "</td><td>" + esc(localTime(f)) + "</td><td>" + esc(f.cs || "No callsign") + "</td><td>" +
         esc(f.origin || "Unknown") + "</td><td>" + esc(f.country) + "</td><td>" + esc(f.type || "Unknown") + (f.wide ? " (wide)" : "") +
         '</td><td class="num">' + (f.seats != null ? nf(f.seats) : "") + "</td><td>" + esc(f.cls) + "</td><td>" + esc(f.conf) + "</td><td>" + esc(f.note) + "</td></tr>";
     }).join("") : '<tr><td colspan="10">No flights match these filters.</td></tr>';
@@ -1039,17 +1570,17 @@
   }
 
   function downloadCsv() {
-    var head = ["day", "local_time", "flight", "from", "country", "aircraft", "seats", "class", "confidence", "note"];
+    var head = ["date", "weekday", "local_time", "flight", "from", "country", "aircraft", "seats", "class", "confidence", "note"];
     var lines = [head.join(",")];
     matching().forEach(function (f) {
-      lines.push([f.day, localTime(f), f.cs, f.origin, f.country, f.type, f.seats, f.cls, f.conf, f.note].map(csvCell).join(","));
+      lines.push([f.day, WD_NAMES[weekdayOf(f.day)], localTime(f), f.cs, f.origin, f.country, f.type, f.seats, f.cls, f.conf, f.note].map(csvCell).join(","));
     });
     var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    var cls = $("f-cls").value, day = $("f-day").value;
+    var cls = $("f-cls").value, wd = $("f-day").value;
     a.href = url;
-    a.download = AIRPORT.code + "-flights-" + cls + (day === "all" ? "" : "-" + day) + ".csv";
+    a.download = AIRPORT.code + "-flights-" + cls + (wd === "all" ? "" : "-" + WD[+wd]) + ".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1061,17 +1592,20 @@
   var resizeTimer = null;
   var last = null;
   function update() {
+    state.day = currentHoliday() ? "holiday" : "ordinary";
     var model = modelFor(state.day);
     var ev = evaluate(model, CFG, state);
     last = { model: model, ev: ev };
     syncInputs();
     writeHash(state);
     renderHow();
+    renderDayNote();
     renderCard(ev, state, model);
     renderTiles(ev, state);
     drawCharts();
-    renderTable(model, state);
+    renderTable(model, state, ev);
     flightMessage();
+    renderBufHint();
     renderAll(false);
     window.ASHA_LAST = { state: state, ev: ev };
   }
@@ -1128,7 +1662,15 @@
     applyAirportText();
     wireAirportSwitch();
     buildChips($("tol-chips"), "tol", CFG.toleranceOptionsMin, " min");
-    buildChips($("buf-chips"), "buf", [0, 15, 30, 45], " min");
+    buildChips($("buf-chips"), "buf", BUFS, " min");
+    $("wd-chips").innerHTML = WD_NAMES.map(function (n, i) {
+      return '<label class="chip"><input type="radio" name="wd" value="' + i + '"><span>' + n.slice(0, 3) + "</span></label>";
+    }).join("");
+    $("wd-chips").addEventListener("change", function (e) {
+      if (e.target.name !== "wd") return;
+      state.wd = +e.target.value;
+      update();
+    });
     wireTimePicker();
     wireNav();
     wireFlight();
@@ -1150,7 +1692,7 @@
   }
 
   // Exposed for checks from the console.
-  window.ASHA_MODEL = { buildModel: buildModel, evaluate: evaluate, queueWait: queueWait, rawArrivals: rawArrivals, verdict: verdict, parseTypedTime: parseTypedTime };
+  window.ASHA_MODEL = { buildModel: buildModel, evaluate: evaluate, queueWait: queueWait, rawArrivals: rawArrivals, parseTypedTime: parseTypedTime };
 
   init();
 })();
