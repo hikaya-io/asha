@@ -7,6 +7,24 @@
   var CFG = AIRPORT && AIRPORT.model;
   var SITE = (AIRPORT && AIRPORT.site) || {};
   var DATA = window.ASHA_DATA;
+  /* data/<code>.js stores flights compactly (pipeline/clean.py, "COMPACT flights"). Expand them once into one object
+     per flight: { day, min, cs, origin, country, type, wide, seats, cls, conf, note }. days[i].arrivals is how many
+     flights belong to day i, in order; "m" is the minutes since the previous flight of that day, so a running sum mod 1440
+     gives the minute of the day. */
+  function expandFlights(D) {
+    var T = D.tables, F = D.flights, tp = D.templates, out = new Array(F.t.length), i = 0;
+    D.days.forEach(function (d) {
+      var prev = 0;
+      for (var k = 0; k < d.arrivals; k++, i++) {
+        prev = (prev + F.m[i]) % 1440;
+        var t = tp[F.t[i]], o = T.origin[t[1]], ty = T.type[t[2]];
+        out[i] = { day: d.date, min: prev, cs: t[0], origin: o[0], country: o[1], type: ty[0], wide: ty[1] === 1,
+                   seats: t[3], cls: T.cls[t[4]], conf: T.conf[t[5]], note: T.note[t[6]] };
+      }
+    });
+    return out;
+  }
+  if (DATA && DATA.templates && DATA.tables && DATA.days && DATA.flights) DATA.flights = expandFlights(DATA);
   var DAY = 1440;
 
   /* ------------------------------------------------------------------ */
@@ -954,8 +972,8 @@
   }
 
   function localTime(f) {
-    var l = String(f.local || "");
-    return l.length >= 16 ? l.slice(11, 16) : (typeof f.min === "number" ? hhmm(f.min) : "");
+    // Always 24 hour, whatever the 12/24 setting, as the stored local time was.
+    return typeof f.min === "number" ? pad(Math.floor(f.min / 60)) + ":" + pad(f.min % 60) : "";
   }
 
   function matching() {

@@ -9,7 +9,7 @@ asha estimates how crowded immigration is at an airport from the ADS-B arrivals 
 1. Every UTC day, adsb.lol publishes an archive of all aircraft tracks it saw. The pipeline streams it (about 3.6 GB, nothing is stored) and keeps the flights that land at each airport in `airports/`.
 2. It looks up each callsign's route and aircraft type in vradarserver standing-data and classifies each arrival as international, domestic, cargo or other.
 3. It estimates seats from the aircraft type and appends the rows to that airport's `combined.csv`, which holds every day.
-4. `clean.py` fixes known problems (freighters, duplicates, seat counts), finds gaps in coverage and writes the airport's `data.js` with the last 35 days.
+4. `clean.py` fixes known problems (freighters, duplicates, seat counts), finds gaps in coverage and writes the airport's `data.js` with the last 90 days.
 5. The site in `site/` shows one airport at a time. It reads that airport's `data.js`, turns international seats into passengers per minute and runs a simple queue model on them.
 6. With standing-data present, `clean.py` also writes the origin airports' coordinates and the airlines' ICAO-to-IATA codes into `data.js`. The site uses them for the flight-number search (callsign VJC821 is flight VJ821) and the route map.
 
@@ -29,7 +29,7 @@ It loads every airport, prints `ok <code>` for each valid one and stops with a m
 
 4. Run `bash pipeline/update.sh` (see "Run it locally"). The airport appears in the site's switcher once it has a data file in `site/data/`.
 
-Shared landing thresholds and build settings are in `airports/defaults.json`: the distance and height rules that count a landing, the 35-day window and the 90-minute gap rule. An airport overrides only the keys that differ, under the same names.
+Shared landing thresholds and build settings are in `airports/defaults.json`: the distance and height rules that count a landing, the 90-day window and the 90-minute gap rule. An airport overrides only the keys that differ, under the same names.
 
 ### Fields in airport.json
 
@@ -71,13 +71,13 @@ The results go to a branch named `data`. It holds only generated files, in one f
 
 To pull specific days by hand, go to Actions, "Update data", "Run workflow", and type dates like `2026-12-09 2026-12-10`. The optional "airports" input limits the run to the codes you list, such as `sgn`. Empty means all airports.
 
-To keep a reference day (a holiday, say) in an airport's `data.js` after it leaves the 35-day window, add its date to `airports/<code>/keep_days.txt`. The day must already be in that airport's CSV.
+To keep a reference day (a holiday, say) in an airport's `data.js` after it leaves the 90-day window, add its date to `airports/<code>/keep_days.txt`. The day must already be in that airport's CSV.
 
 ### Backfill
 
 To pull a long range, such as the last 90 days, use "Backfill data" (`.github/workflows/backfill.yml`): Actions, "Backfill data", "Run workflow", then a first day and optionally a last day. The "airports" input works as in the daily run.
 
-The archive cannot be queried in place (each day is one 3.5 GB tar with no index), so every day is streamed once on GitHub's runners, for all airports that need it. That is why you add an airport before a big backfill: a later backfill for the new airport alone costs the same stream again. The workflow splits the days into jobs of 10 that run side by side. Each job writes one `rows.csv` per airport. A final job merges them into each airport's `combined.csv` with `pipeline/merge_rows.py`, rebuilds each `data.js` and deploys the site. 90 days is about 320 GB streamed and 5 to 8 runner hours. Tick "replace" to redo days already in a CSV after a pipeline change. `data.js` still holds only the last 35 days, and `combined.csv` holds them all.
+The archive cannot be queried in place (each day is one 3.5 GB tar with no index), so every day is streamed once on GitHub's runners, for all airports that need it. That is why you add an airport before a big backfill: a later backfill for the new airport alone costs the same stream again. The workflow splits the days into jobs of 10 that run side by side. Each job writes one `rows.csv` per airport. A final job merges them into each airport's `combined.csv` with `pipeline/merge_rows.py`, rebuilds each `data.js` and deploys the site. 90 days is about 320 GB streamed and 5 to 8 runner hours. Tick "replace" to redo days already in a CSV after a pipeline change. `data.js` still holds only the last 90 days, and `combined.csv` holds them all.
 
 ### The data branch
 
@@ -87,7 +87,7 @@ data/                    (the branch, not a folder in main)
   <code>/
     combined.csv         every day, one row per landing
     arrivals_clean.csv   the same after clean.py's fixes
-    data.js              what the site loads: the last 35 days plus the airport's settings
+    data.js              what the site loads: the last 90 days plus the airport's settings
     legs/                the legs files of the last 7 days
 ```
 

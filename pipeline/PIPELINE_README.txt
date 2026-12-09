@@ -35,9 +35,9 @@ Steps, if you run them one by one:
    numbers (seats 0), ATR 72 seats, private flights and duplicates, finds coverage gaps and prints the fixes and the data file size.
    Gap rule: any stretch inside 06:00 to 24:00 local with no arrival for 90 minutes or more. The start is rounded up to 5 minutes
    after the last arrival and the end down to the half hour before the next one. Flights in an hour the gap touches are flagged.
-   Window: the last 35 calendar days up to the newest day, plus the days listed in airports/<code>/keep_days.txt (one date per line,
+   Window: the last 90 calendar days up to the newest day, plus the days listed in airports/<code>/keep_days.txt (one date per line,
    # for comments). The data file also carries the airport's site and model settings, updated, window_days, keep_days and sources
-   (the ODbL notice for the site footer).
+   (the ODbL notice for the site footer). Flights are stored compactly (lookup tables, one template per distinct flight record, minute deltas), about 0.3 MB for 90 days instead of 5 MB; the format is described above "COMPACT flights" in clean.py and expanded by expandFlights in site/app.js.
 Airport checks: python3 pipeline/airports.py check validates every airport folder. Other commands: list [--active DATE], opens CODE,
   index OUT_JS [DIR] (see the top of airports.py).
 Backfill of a range (90 days, say): the Backfill data workflow runs step 1 and step 4 per chunk of days in parallel jobs, then

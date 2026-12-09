@@ -11,7 +11,7 @@
     "touchdown_after_last_point_s": 180
   },
   "build": {
-    "window_days": 35,
+    "window_days": 90,
     "gap_min": 90,
     "day_from_min": 360,
     "day_to_min": 1440
