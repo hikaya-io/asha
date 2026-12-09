@@ -1,24 +1,18 @@
-import { Container } from '@/components/Container'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { SITE_NAME } from '@/lib/site'
-/** Placeholder. The dashboard is ported from legacy/ in later steps (see AGENTS.md, "Port map"). */
+import type { Metadata } from 'next'
+import { AirportRedirect } from '@/components/asha/AirportRedirect'
+import { getAirportList } from '@/lib/airport-list'
+import { AirportPage, airportMetadata } from './[airport]/AirportPage'
+/** The default airport is the first in the list (the pipeline writes it first). */
+const airports = getAirportList()
+export function generateMetadata(): Metadata {
+  return airportMetadata(airports[0].code)
+}
+/** `/` shows the default airport. `/?a=<code>`, the old link form, goes to `/<code>/`. */
 export default function Home() {
   return (
     <>
-      <header className="border-b border-line">
-        <Container className="flex min-h-15 items-center justify-between">
-          <span className="text-xl font-extrabold tracking-[-0.04em]">{SITE_NAME}</span>
-          <ThemeToggle />
-        </Container>
-      </header>
-      <main id="main">
-        <Container className="py-12">
-          <h1 className="text-3xl font-bold">Helping you navigate flight arrivals</h1>
-          <p className="mt-4 text-muted">
-            The page is being moved to Next.js. The current version is in legacy/.
-          </p>
-        </Container>
-      </main>
+      <AirportRedirect codes={airports.map((a) => a.code)} />
+      <AirportPage code={airports[0].code} />
     </>
   )
 }
