@@ -27,7 +27,7 @@ The ODbL covers the database, not the code. The pipeline scripts and the site ar
 - Source: https://github.com/vradarserver/standing-data. Routes, airports and aircraft types. Built from data that Virtual Radar Server users submit at https://sdm.virtualradarserver.co.uk/ (README).
 - License: CC0 1.0 Universal, the repo's `LICENSE` file (https://github.com/vradarserver/standing-data/blob/main/LICENSE).
 - It asks for nothing: no attribution, no share-alike. Anything derived from it can carry any license, and CC0 content is compatible with the ODbL.
-- How we comply: nothing is required. We credit it anyway, in the README, in `SGN_DATA.sources` and in `DATA-LICENSE.txt`. The pipeline downloads it at run time and does not copy it into the repo or the data branch.
+- How we comply: nothing is required. We credit it anyway, in the README, in `ASHA_DATA.sources` and in `DATA-LICENSE.txt`. The pipeline downloads it at run time and does not copy it into the repo or the data branch.
 
 ## What is not covered by these licenses
 
