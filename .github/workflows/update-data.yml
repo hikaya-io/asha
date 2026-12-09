@@ -1,10 +1,10 @@
 # Daily data update. Finds the UTC days missing from combined.csv (at most 3 per run), streams each day's adsb.lol
-# archive, appends the arrivals, rebuilds data.js, publishes the result to the `data` branch, then deploys the site.
+# archive, appends the arrivals, rebuilds data.json, publishes the result to the `data` branch, then deploys the site.
 # A full day takes about 3 to 5 minutes (3.6 GB streamed and parsed, nothing stored), so a 3-day catch-up takes about 15.
 #
 # One archive stream per day serves every airport in airports/ that needs the day (a new airport is a new folder
 # there, nothing here changes). The `data` branch holds only generated files, in one folder per airport:
-# <code>/combined.csv, <code>/arrivals_clean.csv, <code>/data.js and the last few days of <code>/legs/. It is
+# <code>/combined.csv, <code>/arrivals_clean.csv, <code>/data.json and the last few days of <code>/legs/. It is
 # replaced by one new commit each time (force push, no history), so main and the repo stay small.
 # Never edit or merge it. combined.csv is the full record; losing the branch means re-running the dates by hand
 # (workflow_dispatch with the dates input), starting from each airport's seed in airports/<code>/.

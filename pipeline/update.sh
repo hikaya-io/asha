@@ -11,14 +11,14 @@
 # the run, so days are never added out of order. An older missing day is skipped with a warning (adsb.lol may never
 # publish it). Exit code: 0 ok, 1 a download or step failed, 2 bad arguments.
 # Environment: ASHA_AIRPORTS (codes, default every folder in airports/), ASHA_DATA_DIR (default data/), ASHA_SITE_DIR
-# (where clean.py writes <code>.js, default site/data), ASHA_STANDING (default data/standing-data), MAX_DAYS,
+# (where clean.py writes <code>.json, default site/public/data), ASHA_STANDING (default data/standing-data), MAX_DAYS,
 # LEGS_KEEP_DAYS (7).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
 export ASHA_DATA_DIR="${ASHA_DATA_DIR:-$ROOT/data}"
 DATA="$ASHA_DATA_DIR"
-SITE_DIR="${ASHA_SITE_DIR:-$ROOT/site/data}"
+SITE_DIR="${ASHA_SITE_DIR:-$ROOT/site/public/data}"
 export ASHA_STANDING="${ASHA_STANDING:-$ROOT/data/standing-data}"
 STANDING="$ASHA_STANDING"
 AIRPORTS="${ASHA_AIRPORTS:-$(python3 -I "$HERE/airports.py" list)}" || exit 1
@@ -134,10 +134,10 @@ for code in $AIRPORTS; do
   [ "$DATA" = "$ROOT/data" ] || { mkdir -p "$DATA" && cp "$HERE/DATA-LICENSE.txt" "$DATA/DATA-LICENSE.txt"; }
   # clean.py only when something was added (or the data file was never built), so a quiet day changes no files
   [ -s "$COMBINED" ] || { echo "$code: no rows yet, nothing to build"; continue; }
-  BUILT="$SITE_DIR/$code.js"; [ "$DATA" = "$ROOT/data" ] || BUILT="$DATA/$code/data.js"
+  BUILT="$SITE_DIR/$code.json"; [ "$DATA" = "$ROOT/data" ] || BUILT="$DATA/$code/data.json"
   if [ ${#legs[@]} -gt 0 ] || [ ! -s "$BUILT" ]; then
-    ASHA_SITE_JS="$SITE_DIR/$code.js" python3 "$HERE/clean.py" "$code" "$COMBINED" || { echo "$code: clean.py failed"; exit 1; }
-    [ "$DATA" = "$ROOT/data" ] || cp "$SITE_DIR/$code.js" "$DATA/$code/data.js"
+    ASHA_SITE_JSON="$SITE_DIR/$code.json" python3 "$HERE/clean.py" "$code" "$COMBINED" || { echo "$code: clean.py failed"; exit 1; }
+    [ "$DATA" = "$ROOT/data" ] || cp "$SITE_DIR/$code.json" "$DATA/$code/data.json"
   else echo "$code: nothing new, clean.py not run"; fi
 
   # legs older than KEEP_LEGS days are not needed once their rows are in the CSV
@@ -153,4 +153,4 @@ for code in $AIRPORTS; do
 done
 
 # the airport list the site reads
-python3 -I "$HERE/airports.py" index "$ROOT/site/airports.js" "$SITE_DIR" > /dev/null
+python3 -I "$HERE/airports.py" index "$SITE_DIR/airports.json" "$SITE_DIR" > /dev/null

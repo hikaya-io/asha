@@ -10,11 +10,11 @@ Entry point: bash pipeline/update.sh [--dry-run] [YYYY-MM-DD ...]
   added out of order). An older missing day is skipped with a warning. Exit 1 only when a download or a step failed.
   --dry-run does HEAD requests only and prints the plan.
   Environment: ASHA_AIRPORTS (codes, default every folder in airports/), ASHA_DATA_DIR (default data/), ASHA_SITE_DIR (where
-  update.sh writes <code>.js, default site/data), ASHA_SITE_JS (output of one clean.py run, default site/data/<code>.js),
+  update.sh writes <code>.json, default site/public/data), ASHA_SITE_JSON (output of one clean.py run, default site/public/data/<code>.json),
   ASHA_STANDING (default data/standing-data), MAX_DAYS, LEGS_KEEP_DAYS (default 7; older legs files are deleted).
   The workflows set ASHA_DATA_DIR to the unpacked data branch, so the generated files land there and not in main.
-  After the airports are done, update.sh writes site/airports.js, the list of airports that have a data file.
-Files per airport, under <data dir>/<code>/: combined.csv, arrivals_clean.csv, data.js (on the data branch only) and legs/.
+  After the airports are done, update.sh writes site/public/data/airports.json, the list of airports that have a data file.
+Files per airport, under <data dir>/<code>/: combined.csv, arrivals_clean.csv, data.json (on the data branch only) and legs/.
 Steps, if you run them one by one:
 1. Pull arrivals (one UTC day; at SGN that is 07:00 to 07:00 local time):
    bash pipeline/backfill.sh 2026-12-09
@@ -31,15 +31,15 @@ Steps, if you run them one by one:
    rule, then the airport's flight-number ranges for home-country carriers.
 4. Clean and publish for the dashboard:
    python3 pipeline/clean.py <code>     reads data/<code>/combined.csv (copied from the airport's seed the first time)
-   Writes data/<code>/arrivals_clean.csv (all days) and site/data/<code>.js (rolling window). It fixes freighters and cargo flight
+   Writes data/<code>/arrivals_clean.csv (all days) and site/public/data/<code>.json (rolling window). It fixes freighters and cargo flight
    numbers (seats 0), ATR 72 seats, private flights and duplicates, finds coverage gaps and prints the fixes and the data file size.
    Gap rule: any stretch inside 06:00 to 24:00 local with no arrival for 90 minutes or more. The start is rounded up to 5 minutes
    after the last arrival and the end down to the half hour before the next one. Flights in an hour the gap touches are flagged.
    Window: the last 90 calendar days up to the newest day, plus the days listed in airports/<code>/keep_days.txt (one date per line,
    # for comments). The data file also carries the airport's site and model settings, updated, window_days, keep_days and sources
-   (the ODbL notice for the site footer). Flights are stored compactly (lookup tables, one template per distinct flight record, minute deltas), about 0.3 MB for 90 days instead of 5 MB; the format is described above "COMPACT flights" in clean.py and expanded by expandFlights in site/app.js.
+   (the ODbL notice for the site footer). Flights are stored compactly (lookup tables, one template per distinct flight record, minute deltas), about 0.3 MB for 90 days instead of 5 MB; the format is described above "COMPACT flights" in clean.py and expanded by expandFlights in the site.
 Airport checks: python3 pipeline/airports.py check validates every airport folder. Other commands: list [--active DATE], opens CODE,
-  index OUT_JS [DIR] (see the top of airports.py).
+  index OUT_JSON [DIR] (see the top of airports.py).
 Backfill of a range (90 days, say): the Backfill data workflow runs step 1 and step 4 per chunk of days in parallel jobs, then
   python3 pipeline/merge_rows.py <combined.csv> [--replace] rows.csv ...   merges the chunks for each airport (--replace redoes days already there).
 Arrival rule (step 1): a track segment ends within 14 km of the airport at 2,500 ft or lower (or within 20 km at 1,200 ft or lower) after

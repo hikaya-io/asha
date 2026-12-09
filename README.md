@@ -9,9 +9,9 @@ asha estimates how crowded immigration is at an airport from the ADS-B arrivals 
 1. Every UTC day, adsb.lol publishes an archive of all aircraft tracks it saw. The pipeline streams it (about 3.6 GB, nothing is stored) and keeps the flights that land at each airport in `airports/`.
 2. It looks up each callsign's route and aircraft type in vradarserver standing-data and classifies each arrival as international, domestic, cargo or other.
 3. It estimates seats from the aircraft type and appends the rows to that airport's `combined.csv`, which holds every day.
-4. `clean.py` fixes known problems (freighters, duplicates, seat counts), finds gaps in coverage and writes the airport's `data.js` with the last 90 days.
-5. The site in `site/` shows one airport at a time. It reads that airport's `data.js`, turns international seats into passengers per minute and runs a simple queue model on them.
-6. With standing-data present, `clean.py` also writes the origin airports' coordinates and the airlines' ICAO-to-IATA codes into `data.js`. The site uses them for the flight-number search (callsign VJC821 is flight VJ821) and the route map.
+4. `clean.py` fixes known problems (freighters, duplicates, seat counts), finds gaps in coverage and writes the airport's `data.json` with the last 90 days.
+5. The site in `site/` shows one airport at a time. It loads that airport's `data.json`, turns international seats into passengers per minute and runs a simple queue model on them.
+6. With standing-data present, `clean.py` also writes the origin airports' coordinates and the airlines' ICAO-to-IATA codes into `data.json`. The site uses them for the flight-number search (callsign VJC821 is flight VJ821) and the route map.
 
 ## Add an airport
 
@@ -27,7 +27,7 @@ python3 pipeline/airports.py check
 
 It loads every airport, prints `ok <code>` for each valid one and stops with a message for the first problem. It also fails if more than one airport sets `"default": true`.
 
-4. Run `bash pipeline/update.sh` (see "Run it locally"). The airport appears in the site's switcher once it has a data file in `site/data/`.
+4. Run `bash pipeline/update.sh` (see "Run it locally"). The airport appears in the site's switcher once it has a data file in `site/public/data/`.
 
 Shared landing thresholds and build settings are in `airports/defaults.json`: the distance and height rules that count a landing, the 90-day window and the 90-minute gap rule. An airport overrides only the keys that differ, under the same names.
 
@@ -55,7 +55,7 @@ Shared landing thresholds and build settings are in `airports/defaults.json`: th
 | `model.minFlightDays` | Required. Whole number, 1 or more (SGN: 10). A flight with fewer usable landings in the data than this gets the estimate for its landing time instead of its own days, and the card says so. |
 | `model.verdict` | Required. `bookShare` and `considerShare`, numbers with 0 < `considerShare` < `bookShare` ≤ 1 (SGN: 0.5 and 0.3), and `marginMin`, a number above 0 (SGN: 10). The share of the time, or of days, that the wait ran over the max wait. At or above `considerShare` the page says consider it. It says book fast track when the share over the max wait plus `marginMin` is at or above `bookShare`, so book needs a usual wait at least `marginMin` over the max wait. Below that it says skip it. |
 
-The settings in `site` and `model` are copied into the airport's `data.js`, so the page needs nothing else.
+The settings in `site` and `model` are copied into the airport's `data.json`, so the page needs nothing else.
 
 ### The seed
 
@@ -69,17 +69,17 @@ A GitHub Actions workflow (`.github/workflows/update-data.yml`) runs every day a
 
 The archive is streamed once per day, however many airports there are. Step 1 reads every `airports/*/airport.json` and writes one legs file per airport from the same stream. Only the later steps (routes and types, `clean.py`) loop over airports. A second airport adds about 27 seconds of CPU a day and no extra download.
 
-The results go to a branch named `data`. It holds only generated files, in one folder per airport (see "The data branch"). The workflow replaces that branch with a single new commit each time, so the repo stays small. Do not edit or merge `data`. The deploy workflow then lays each `<code>/data.js` from that branch over `site/data/<code>.js` and publishes the site. The files in `site/data/` in `main` are only snapshots for opening the site locally.
+The results go to a branch named `data`. It holds only generated files, in one folder per airport (see "The data branch"). The workflow replaces that branch with a single new commit each time, so the repo stays small. Do not edit or merge `data`. The deploy workflow then lays each `<code>/data.json` from that branch over `site/public/data/<code>.json`, builds the site and publishes it. The files in `site/public/data/` in `main` are only snapshots for local development and for a deploy before the `data` branch exists.
 
 To pull specific days by hand, go to Actions, "Update data", "Run workflow", and type dates like `2026-12-09 2026-12-10`. The optional "airports" input limits the run to the codes you list, such as `sgn`. Empty means all airports.
 
-To keep a reference day (a holiday, say) in an airport's `data.js` after it leaves the 90-day window, add its date to `airports/<code>/keep_days.txt`. The day must already be in that airport's CSV.
+To keep a reference day (a holiday, say) in an airport's `data.json` after it leaves the 90-day window, add its date to `airports/<code>/keep_days.txt`. The day must already be in that airport's CSV.
 
 ### Backfill
 
 To pull a long range, such as the last 90 days, use "Backfill data" (`.github/workflows/backfill.yml`): Actions, "Backfill data", "Run workflow", then a first day and optionally a last day. The "airports" input works as in the daily run.
 
-The archive cannot be queried in place (each day is one 3.5 GB tar with no index), so every day is streamed once on GitHub's runners, for all airports that need it. That is why you add an airport before a big backfill: a later backfill for the new airport alone costs the same stream again. The workflow splits the days into jobs of 10 that run side by side. Each job writes one `rows.csv` per airport. A final job merges them into each airport's `combined.csv` with `pipeline/merge_rows.py`, rebuilds each `data.js` and deploys the site. 90 days is about 320 GB streamed and 5 to 8 runner hours. Tick "replace" to redo days already in a CSV after a pipeline change. `data.js` still holds only the last 90 days, and `combined.csv` holds them all.
+The archive cannot be queried in place (each day is one 3.5 GB tar with no index), so every day is streamed once on GitHub's runners, for all airports that need it. That is why you add an airport before a big backfill: a later backfill for the new airport alone costs the same stream again. The workflow splits the days into jobs of 10 that run side by side. Each job writes one `rows.csv` per airport. A final job merges them into each airport's `combined.csv` with `pipeline/merge_rows.py`, rebuilds each `data.json` and deploys the site. 90 days is about 320 GB streamed and 5 to 8 runner hours. Tick "replace" to redo days already in a CSV after a pipeline change. `data.json` still holds only the last 90 days, and `combined.csv` holds them all.
 
 ### The data branch
 
@@ -89,16 +89,21 @@ data/                    (the branch, not a folder in main)
   <code>/
     combined.csv         every day, one row per landing
     arrivals_clean.csv   the same after clean.py's fixes
-    data.js              what the site loads: the last 90 days plus the airport's settings
+    data.json            what the site loads: the last 90 days plus the airport's settings
     legs/                the legs files of the last 7 days
 ```
 
-For SGN that is `sgn/combined.csv` and `sgn/data.js`. If the branch is lost, rebuild it by running the dates by hand. Each airport starts again from its seed.
+For SGN that is `sgn/combined.csv` and `sgn/data.json`. If the branch is lost, rebuild it by running the dates by hand. Each airport starts again from its seed.
 
 ## Run it locally
 
-Open the site: open `site/index.html` in a browser. It works from a file, with no server. The page shows the airport named by `?a=<code>`, for example `site/index.html?a=sgn`. Without `?a=`, or with an unknown code, it shows the default airport. A switcher in the header appears only when there are two or more airports.
-
+Run the site (Node 22 or newer and yarn):
+```sh
+cd site
+yarn install
+yarn dev            # http://localhost:3000
+```
+It does not work from `file://`: the page loads its data file with `fetch`, which browsers block for local files. The page shows the airport in the path, for example `/sgn/`. `/` shows the default airport, and an old `/?a=sgn` link redirects to `/sgn/`. A switcher in the header appears only when there are two or more airports. `yarn build` writes the static export to `site/out/` (it needs `NEXT_PUBLIC_SITE_URL`, see `site/.env.example`). More commands are in `site/AGENTS.md`. The old plain HTML page is in `site/legacy/` until the port is done.
 Run the pipeline (Python 3 and bash, no installs; needs access to github.com):
 
 ```sh
@@ -106,10 +111,10 @@ bash pipeline/update.sh --dry-run          # shows what it would do, downloads n
 bash pipeline/update.sh                    # adds the missing days, up to 3
 bash pipeline/update.sh 2026-12-09         # or specific days
 ASHA_AIRPORTS="sgn" bash pipeline/update.sh   # only some airports
-python3 pipeline/clean.py sgn              # rebuild one airport's data file from its CSV only
+python3 pipeline/clean.py sgn              # rebuild one airport's data file (`site/public/data/sgn.json`) from its CSV only
 ```
 
-The first run copies each airport's seed to `data/<code>/combined.csv` and downloads standing-data (about 6 MB). Running a day again is safe: it skips days already in an airport's CSV. Re-running a day that failed costs the full 3.6 GB again. Running `update.sh` rewrites `site/data/<code>.js` and `site/airports.js`. Do not commit those files unless you mean to refresh the snapshot.
+The first run copies each airport's seed to `data/<code>/combined.csv` and downloads standing-data (about 6 MB). Running a day again is safe: it skips days already in an airport's CSV. Re-running a day that failed costs the full 3.6 GB again. Running `update.sh` rewrites `site/public/data/<code>.json` and `site/public/data/airports.json`. Do not commit those files unless you mean to refresh the snapshot.
 
 Environment variables:
 
@@ -117,8 +122,8 @@ Environment variables:
 |---|---|---|
 | `ASHA_AIRPORTS` | every folder in `airports/` | Space-separated codes to process. |
 | `ASHA_DATA_DIR` | `data/` | Where `<code>/combined.csv`, `arrivals_clean.csv` and `legs/` are written. The workflows point it at the unpacked `data` branch. |
-| `ASHA_SITE_DIR` | `site/data` | Where `update.sh` writes `<code>.js`. |
-| `ASHA_SITE_JS` | `site/data/<code>.js` | Output file for a single `clean.py` run. |
+| `ASHA_SITE_DIR` | `site/public/data` | Where `update.sh` writes `<code>.json` and `airports.json`. |
+| `ASHA_SITE_JSON` | `site/public/data/<code>.json` | Output file for a single `clean.py` run. |
 | `ASHA_STANDING` | `data/standing-data` | The standing-data folder. |
 | `MAX_DAYS` | 3 | Days per run. |
 | `LEGS_KEEP_DAYS` | 7 | Legs files older than this are deleted. |
@@ -135,23 +140,25 @@ The "Methodology" section of the page gives a plain-language version of this. Th
 6. **Recommendation.** The page counts how often the wait ran over the user's max wait. For a landing time with an early/late window, each day scores the share of the minutes in the window that ran over, and the result is the mean over days. For a flight, or a window of 0, it is the share of days. The verdict is book when the share over the max wait plus `model.verdict.marginMin` (10 minutes) is at `bookShare` or more. For a flight, or a window of 0, that is the same as the median wait being above the max wait plus the margin. It is consider when the share over the max wait is at `considerShare` or more, otherwise skip. The card shows the share that decided and the typical overrun, in minutes, on the days that ran over. The slow-officer scenario (`booths.secondsPerPassenger.slow`) can raise skip to consider when its own share reaches `bookShare`, and never makes book. Under the current capacity assumption the highest median wait on an ordinary day is 39.5 minutes, so the page does not say book at a 45 or 60 minute max wait on an ordinary day. Timing real waits in the peak hour is the first thing to revisit. The scenarios (slow and fast) are assumptions about capacity and are never part of the range. The design is in `specs/wait-stats/`.
 The model treats all passport lanes as one queue and has no data on staffing, e-gates or visa rules for the day.
 ### How the window grows
-The page reads whatever days `data.js` holds, so it adapts as data arrives:
+The page reads whatever days the data file holds, so it adapts as data arrives:
 - **Now:** a short run of days (SGN started with 2026-12-07 and 2026-12-08). The Methodology text says the page holds N days so far and that one unusual day moves the result. It names no dates.
 - **After backfill:** the last 90 days (`window_days`), loaded with the "Backfill data" workflow (see "Backfill").
 - **Steady state:** the daily workflow adds each new day and the oldest leaves the window. The newest day is usually yesterday, because the archive publishes about 03:30 UTC for the day before. `combined.csv` keeps every day.
-The Methodology text is built in `renderHow()` in `site/app.js`. It always describes a rolling window, and drops the "N days so far" warning once the window is full. The "The data" list shows the 7 newest days; the table below it covers the whole window.
+The Methodology text is built in `renderHow()` in `site/legacy/app.js` (not ported yet). It always describes a rolling window, and drops the "N days so far" warning once the window is full. The "The data" list shows the 7 newest days; the table below it covers the whole window.
 ## Route map
 
-`site/map.js` draws the inbound routes as SVG on land outlines from `site/world.js` (Natural Earth 1:110m, public domain, made once by `pipeline/make_world.py`). The projection is centered on the home airport, so every route is a straight line and the map works for any airport. The map takes plain GeoJSON in (`land`, `routes`) and two highlight lists (`near`, `selected`), with `hover` for table rows. To move to Disha's MapLibre map later, replace `map.js` with a MapLibre version that keeps `AshaMap.render` and `AshaMap.hover`: `routes` becomes a GeoJSON source, the highlights become filters on one line layer, and `app.js` does not change.
+`site/legacy/map.js` draws the inbound routes as SVG on land outlines from `site/legacy/world.js` (Natural Earth 1:110m, public domain, made once by `pipeline/make_world.py`). The projection is centered on the home airport, so every route is a straight line and the map works for any airport. The map takes plain GeoJSON in (`land`, `routes`) and two highlight lists (`near`, `selected`), with `hover` for table rows. To move to Disha's MapLibre map later, replace `map.js` with a MapLibre version that keeps `AshaMap.render` and `AshaMap.hover`: `routes` becomes a GeoJSON source, the highlights become filters on one line layer, and `app.js` does not change.
 
 ## Deploy
-
+The site is a static export (`site/out/`). Both hosts build it from `main` and take the data files from the `data` branch.
+### GitHub Pages
 1. In the repo, open Settings, then Pages, and set Source to "GitHub Actions".
-2. Push to `main`. The deploy workflow publishes `site/`. The update workflow starts on its own schedule. To get data right away, start it by hand once.
-3. GitHub turns off scheduled workflows in public repos after a long stretch with no repo activity. If the daily run stops, re-enable it in the Actions tab.
-
+2. Push to `main`. The deploy workflow (`.github/workflows/deploy.yml`) lays each `<code>/data.json` from the `data` branch over `site/public/data/`, lists the airports that have data in `airports.json`, runs `yarn install --frozen-lockfile` and `yarn build` in `site/`, and publishes `site/out`. The update workflow starts on its own schedule and calls the deploy after new data. To get data right away, start it by hand once.
+3. The site's address comes from the repo variable `NEXT_PUBLIC_SITE_URL` (default `https://hikaya-io.github.io/asha`). Its path becomes `NEXT_PUBLIC_BASE_PATH` (`/asha`); on a custom domain it is empty. Set the variable `NEXT_PUBLIC_ALLOW_INDEXING` to `true` to allow search engines.
+4. GitHub turns off scheduled workflows in public repos after a long stretch with no repo activity. If the daily run stops, re-enable it in the Actions tab.
 Everything runs on standard GitHub-hosted runners, which are free in public repos. Pages on the free plan needs a public repo.
-
+### Netlify
+`netlify.toml` sets base `site`, publish `out` and a build command. The command downloads each airport's `data.json` from `https://raw.githubusercontent.com/hikaya-io/asha/data/<code>/data.json`, rebuilds `airports.json` and builds the site. The download works only while the repo is public. If an airport has no file on the branch, the build keeps the snapshot in `site/public/data/`. Set `NEXT_PUBLIC_SITE_URL` in the Netlify site settings. Netlify does not rebuild when the `data` branch changes: add a build hook and call it from the update workflow, or start a deploy by hand. `netlify.toml` also redirects `/?a=<code>` to `/<code>/`. It has not been tried on Netlify.
 ## Limits and caveats
 
 - ADS-B covers only the aircraft that feeders near the airport receive. Some hours have almost no detections (a receiver outage). The pipeline flags any daytime stretch of 90 minutes or more without an arrival as a gap, and the site leaves that day out of every average at those times instead of filling it in. The wait model also leaves the day out for 60 minutes after the gap, while its modeled line builds back up. Known case at SGN: 2026-12-08, about 15:20 to 19:30 local.
@@ -164,6 +171,6 @@ Everything runs on standard GitHub-hosted runners, which are free in public repo
 
 ## Data and credits
 
-Flight data: adsb.lol globe_history, under the Open Database License. Routes and aircraft types: vradarserver standing-data, under CC0. The generated data files are offered under the ODbL. The site lists these credits on `site/privacy.html`, linked from every footer. See `ATTRIBUTION.md` for what each license requires and how this project meets it.
+Flight data: adsb.lol globe_history, under the Open Database License. Routes and aircraft types: vradarserver standing-data, under CC0. The generated data files are offered under the ODbL. The site lists these credits on the privacy page (`site/legacy/privacy.html`, `/privacy/` in the new site), linked from every footer. See `ATTRIBUTION.md` for what each license requires and how this project meets it.
 
 Made by [Hikaya](https://hikaya.io).

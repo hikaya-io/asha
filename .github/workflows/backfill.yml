@@ -185,8 +185,8 @@ jobs:
             seed="airports/$code/$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['seed'])" "airports/$code/airport.json")"
             [ -s "data-branch/$code/combined.csv" ] || [ ! -s "$seed" ] || cp "$seed" "data-branch/$code/combined.csv"
             python3 pipeline/merge_rows.py "data-branch/$code/combined.csv" $REPLACE "${files[@]}"
-            ASHA_SITE_JS="$PWD/site/data/$code.js" python3 pipeline/clean.py "$code" "data-branch/$code/combined.csv"
-            cp "site/data/$code.js" "data-branch/$code/data.js"
+            ASHA_SITE_JSON="$PWD/site/public/data/$code.json" python3 pipeline/clean.py "$code" "data-branch/$code/combined.csv"
+            cp "site/public/data/$code.json" "data-branch/$code/data.json"
           done
           [ "$any" = 1 ] || { echo "::error::No chunk produced rows."; exit 1; }
           cp pipeline/DATA-LICENSE.txt data-branch/DATA-LICENSE.txt
