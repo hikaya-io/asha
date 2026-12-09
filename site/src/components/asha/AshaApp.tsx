@@ -19,7 +19,8 @@ type Load = { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } &
 /** The page above the data: the server-rendered title and lede, then a message until the model runs. */
 function Shell({ intro, children }: { intro: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <main id="main" className="wrap">
+    // A full screen tall, so the footer stays below the fold and does not jump when the page fills in.
+    <main id="main" className="wrap min-h-svh">
       <section id="check" className="check" aria-labelledby="page-title">
         {intro}
         {children}

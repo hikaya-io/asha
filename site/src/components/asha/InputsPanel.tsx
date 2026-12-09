@@ -370,7 +370,11 @@ export function InputsPanel({ a }: { a: Asha }) {
               {tm(st.t)}
             </output>
             <div className="steps" role="group" aria-label="Adjust landing time">
-              <button type="button" aria-label="Back one hour" onClick={() => setTime(st.t - 60)}>
+              <button
+                type="button"
+                aria-label="−1h, back one hour"
+                onClick={() => setTime(st.t - 60)}
+              >
                 &minus;1h
               </button>
               <button type="button" aria-label="Back 15 minutes" onClick={() => setTime(st.t - 15)}>
@@ -385,7 +389,7 @@ export function InputsPanel({ a }: { a: Asha }) {
               </button>
               <button
                 type="button"
-                aria-label="Forward one hour"
+                aria-label="+1h, forward one hour"
                 onClick={() => setTime(st.t + 60)}
               >
                 +1h
