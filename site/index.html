@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Airport immigration: should you book fast track?</title>
+  <meta name="description" content="Enter your landing time and see how crowded immigration is likely to be, and whether fast track is worth booking.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Set the theme before first paint so there is no flash. No stored choice follows the system setting.
+    (function () {
+      try {
+        var t = localStorage.getItem("asha-theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { /* storage blocked: follow the system */ }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="hikaya-logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header glass-bar">
+    <div class="wrap header-row">
+      <a href="https://hikaya.io" class="logo-link" aria-label="Hikaya"><img src="hikaya-logo.svg" alt="Hikaya" class="logo" width="84" height="28"></a>
+      <nav aria-label="Sections" class="nav">
+        <ul>
+          <li><a href="#check" data-nav="check">check</a></li>
+          <li><a href="#charts" data-nav="charts">charts</a></li>
+          <li><a href="#flights" data-nav="flights">flights</a></li>
+          <li><a href="#method" data-nav="method">methodology</a></li>
+        </ul>
+      </nav>
+      <select id="airport-select" class="airport-select" aria-label="Airport" hidden></select>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch theme">&nbsp;</button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="check" class="check" aria-labelledby="page-title">
+      <div class="intro">
+        <h1 id="page-title">Airport immigration: should you book fast track?</h1>
+        <p class="lede" id="page-lede">Enter your landing time to see the likely queue.</p>
+      </div>
+
+      <noscript><p class="callout">This page needs JavaScript to run the model.</p></noscript>
+      <p id="load-error" class="callout" role="alert" hidden>The flight data did not load, so the model cannot run. Reload the page, or check that the airport's data file (data/&lt;code&gt;.js) sits next to index.html.</p>
+
+      <div class="workspace">
+        <section class="panel panel-in" aria-labelledby="in-title">
+          <h2 id="in-title" class="panel-title"><span class="io">in</span> your flight</h2>
+          <form id="inputs" class="inputs" autocomplete="off" onsubmit="return false">
+            <div class="field field-flight">
+              <div class="flight-row">
+                <span class="lbl"><label for="in-flight">flight</label> <span class="tipwrap"><button type="button" class="info" aria-label="About flight number" aria-describedby="tip-flight">i</button><span role="tooltip" id="tip-flight" class="tip">Optional. Pick your flight to fill in the landing time and aircraft size from what the tracker saw on past days. It only knows international flights that landed at <span id="airport-iata">this airport</span> in the data.</span></span></span>
+                <input type="text" id="in-flight" list="flight-list" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="flight-msg flight-err">
+                <button type="button" id="flight-clear" class="link-btn" hidden>clear</button>
+              </div>
+              <datalist id="flight-list"></datalist>
+              <p class="hint" id="flight-msg" aria-live="polite"></p>
+              <p class="err" id="flight-err" role="alert" hidden></p>
+            </div>
+
+            <div class="field field-time">
+              <div class="time-head">
+                <span class="lbl"><span id="time-lbl">landing time</span> <span class="tipwrap"><button type="button" class="info" aria-label="About landing time" aria-describedby="tip-time">i</button><span role="tooltip" id="tip-time" class="tip">Local Ho Chi Minh City time. Arrow keys move 15 min and Page Up/Down one hour. <kbd>[</kbd> and <kbd>]</kbd> work anywhere on the page.</span></span></span>
+                <div class="seg" role="group" aria-label="Time format">
+                  <button type="button" id="fmt-24" aria-pressed="false">24h</button>
+                  <button type="button" id="fmt-12" aria-pressed="false">am/pm</button>
+                </div>
+              </div>
+              <div class="time-main">
+                <output id="time-out" class="time-readout" for="in-t" aria-hidden="true"></output>
+                <div class="steps" role="group" aria-label="Adjust landing time">
+                  <button type="button" data-step="-60" aria-label="Back one hour">&minus;1h</button>
+                  <button type="button" data-step="-15" aria-label="Back 15 minutes">&minus;15</button>
+                  <button type="button" data-step="15" aria-label="Forward 15 minutes">+15</button>
+                  <button type="button" data-step="60" aria-label="Forward one hour">+1h</button>
+                </div>
+              </div>
+              <input type="range" id="in-t" min="0" max="1425" step="15" value="960" aria-labelledby="time-lbl" aria-describedby="tip-time">
+              <div class="typed">
+                <label for="in-typed">exact time</label>
+                <input type="text" id="in-typed" autocomplete="off" spellcheck="false" aria-describedby="time-err">
+                <p class="err" id="time-err" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <fieldset class="field row">
+              <legend>day <span class="tipwrap"><button type="button" class="info" aria-label="About day type" aria-describedby="tip-day">i</button><span role="tooltip" id="tip-day" class="tip">Holiday peak means Christmas, New Year or Tet: more passengers, and more counters open.</span></span></legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="day" value="ordinary"><span>ordinary</span></label>
+                <label class="chip"><input type="radio" name="day" value="holiday"><span>holiday peak</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field row">
+              <legend>aircraft <span class="tipwrap"><button type="button" class="info" aria-label="About aircraft" aria-describedby="tip-size">i</button><span role="tooltip" id="tip-size" class="tip">Wide bodies such as the A350, 777 or 787 take longer to empty, so you reach the hall later.</span></span></legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="size" value="narrow"><span>narrow body</span></label>
+                <label class="chip"><input type="radio" name="size" value="wide"><span>wide body</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field row">
+              <legend>max wait <span class="tipwrap"><button type="button" class="info" aria-label="About max wait" aria-describedby="tip-tol">i</button><span role="tooltip" id="tip-tol" class="tip">The longest queue you would accept before fast track is worth paying for.</span></span></legend>
+              <div class="chips" id="tol-chips"></div>
+            </fieldset>
+
+            <fieldset class="field row">
+              <legend>early/late <span class="tipwrap"><button type="button" class="info" aria-label="About early or late" aria-describedby="tip-buf">i</button><span role="tooltip" id="tip-buf" class="tip">Flights rarely land on the minute. We also check the wait this many minutes either side of your landing.</span></span></legend>
+              <div class="chips" id="buf-chips"></div>
+            </fieldset>
+          </form>
+        </section>
+
+        <section class="panel panel-out" aria-labelledby="out-title">
+          <h2 id="out-title" class="panel-title"><span class="io">out</span> your result</h2>
+          <article id="card" class="card" role="status" aria-live="polite" aria-atomic="true"></article>
+          <div class="tiles" id="tiles" role="group" aria-label="Key numbers"></div>
+          <dl class="ft" id="ft"></dl>
+        </section>
+      </div>
+    </section>
+
+    <section id="charts" class="block" aria-labelledby="charts-title">
+      <h2 id="charts-title" class="h-medium">Charts</h2>
+      <div class="chart-block">
+        <h3 class="h-small"><span id="c1-title">Passengers reaching immigration, per 15 min</span> <span class="tipwrap"><button type="button" class="info" aria-label="About this chart" aria-describedby="tip-c1">i</button><span role="tooltip" id="tip-c1" class="tip">Bars are the average of the sample days. Dots are single days. Hatched bars include minutes filled in from other days.</span></span></h3>
+        <div class="chart" id="chart1"></div>
+        <p class="readout" id="readout1" aria-live="polite"></p>
+        <p class="chart-summary" id="summary1"></p>
+      </div>
+      <div class="chart-block">
+        <h3 class="h-small"><span id="c2-title">Modeled wait through the day</span> <span class="tipwrap"><button type="button" class="info" aria-label="About this chart" aria-describedby="tip-c2">i</button><span role="tooltip" id="tip-c2" class="tip">The line is the middle capacity scenario, averaged over the sample days. The band runs from the best day with high capacity to the worst day with low capacity. The dashed line is your limit.</span></span></h3>
+        <div class="chart" id="chart2"></div>
+        <p class="readout" id="readout2" aria-live="polite"></p>
+        <p class="chart-summary" id="summary2"></p>
+      </div>
+    </section>
+
+    <section id="flights" class="block" aria-labelledby="t-title">
+      <h2 id="t-title" class="h-medium">Flights near your landing</h2>
+      <p class="chart-sub" id="table-sub"></p>
+      <div class="flights-split">
+        <div id="map-block" class="map-block">
+          <div id="route-map" class="map"></div>
+          <div class="map-foot">
+            <ul class="map-key plain" aria-hidden="true">
+              <li><span class="sw sw-sel"></span>your flight</li>
+              <li><span class="sw sw-near"></span>landing within 60 min of you</li>
+              <li><span class="sw sw-other"></span>other routes in the data</li>
+            </ul>
+            <p class="hint">Point at a row to see its route. Click or tap a row to keep it shown.</p>
+          </div>
+        </div>
+        <div class="split-table">
+          <div class="table-wrap table-tall" tabindex="0" role="region" aria-labelledby="t-title">
+            <table id="flight-table">
+              <thead>
+                <tr><th scope="col">Day</th><th scope="col">Landed</th><th scope="col">Flight</th><th scope="col">From</th><th scope="col">Aircraft</th><th scope="col" class="num">Est. passengers</th><th scope="col">Data</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="chart-summary" id="table-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="block" aria-labelledby="how-title">
+      <h2 id="how-title" class="h-medium">Methodology</h2>
+      <div class="how">
+        <h3 class="h-small sub">How the model works</h3>
+        <div id="how-body"></div>
+      </div>
+      <h3 id="all-title" class="h-small sub">The data</h3>
+      <p class="chart-sub" id="tracker-note">Every arrival the tracker saw. Times are local. Seats are estimates by aircraft type.</p>
+      <ul id="day-summary" class="plain day-summary" aria-label="Summary for each day"></ul>
+      <div class="filters">
+        <div class="filter"><label for="f-cls">class</label>
+          <select id="f-cls"><option value="international" selected>International</option><option value="all">All</option></select></div>
+        <div class="filter"><label for="f-day">day</label>
+          <select id="f-day"><option value="all">All days</option></select></div>
+        <button type="button" id="dl-csv" class="btn">Download CSV</button>
+      </div>
+      <p class="chart-summary" id="all-count" aria-live="polite"></p>
+      <div class="table-wrap table-tall" tabindex="0" role="region" aria-labelledby="all-title">
+        <table id="all-table">
+          <thead>
+            <tr><th scope="col">Day</th><th scope="col">Local time</th><th scope="col">Flight</th><th scope="col">From</th><th scope="col">Country</th><th scope="col">Aircraft</th><th scope="col" class="num">Seats</th><th scope="col">Class</th><th scope="col">Confidence</th><th scope="col">Note</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="how">
+        <h3 class="h-small sub">Sources</h3>
+        <ul id="sources" class="plain"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Made by <a href="https://hikaya.io">Hikaya</a>. This is a model with stated assumptions, not official data.</p>
+      <p>Flight data from <a href="https://github.com/adsblol/globe_history">adsb.lol globe_history</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. <a href="privacy.html#credits">Data credits</a> · <a href="privacy.html">privacy</a></p>
+    </div>
+  </footer>
+
+  <script src="airports.js"></script>
+  <script src="select-airport.js"></script>
+  <script src="world.js"></script>
+  <script src="map.js"></script>
+  <script src="theme.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

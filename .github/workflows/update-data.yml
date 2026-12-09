@@ -1,0 +1,124 @@
+# Daily data update. Finds the UTC days missing from combined.csv (at most 3 per run), streams each day's adsb.lol
+# archive, appends the arrivals, rebuilds data.js, publishes the result to the `data` branch, then deploys the site.
+# A full day takes about 3 to 5 minutes (3.6 GB streamed and parsed, nothing stored), so a 3-day catch-up takes about 15.
+#
+# One archive stream per day serves every airport in airports/ that needs the day (a new airport is a new folder
+# there, nothing here changes). The `data` branch holds only generated files, in one folder per airport:
+# <code>/combined.csv, <code>/arrivals_clean.csv, <code>/data.js and the last few days of <code>/legs/. It is
+# replaced by one new commit each time (force push, no history), so main and the repo stay small.
+# Never edit or merge it. combined.csv is the full record; losing the branch means re-running the dates by hand
+# (workflow_dispatch with the dates input), starting from each airport's seed in airports/<code>/.
+#
+# The deploy is a second job that calls deploy.yml, because a push made with GITHUB_TOKEN starts no workflow, and a
+# push to `data` could not run one anyway (that branch has no workflow files).
+name: Update data
+
+on:
+  schedule:
+    - cron: '15 5 * * *'   # about 1h45 after adsb.lol publishes the previous UTC day (around 03:30 UTC)
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: 'Optional UTC dates to pull, YYYY-MM-DD separated by spaces. Empty means the days that are missing.'
+        required: false
+        default: ''
+      airports:
+        description: 'Optional airport codes (folders in airports/) separated by spaces. Empty means all of them.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# Runs never overlap; a second run waits for the first.
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write   # to push the data branch
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # The branch is unpacked into data-branch/ (not a checkout), so it can be replaced with one fresh commit later.
+      - name: Get the data branch
+        id: branch
+        run: |
+          mkdir data-branch
+          rc=0
+          git ls-remote --exit-code --heads origin data > /dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git fetch --depth=1 origin data
+            git archive FETCH_HEAD | tar -x -C data-branch
+            echo "old_tree=$(git rev-parse 'FETCH_HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" = 2 ]; then
+            echo "No data branch yet. update.sh seeds each airport's combined.csv from airports/<code>/."
+            echo "old_tree=none" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Could not list the data branch (git ls-remote exit $rc)."
+            exit 1
+          fi
+
+      # Routes and aircraft database, about 6 MB, into the ignored data/standing-data folder.
+      - name: Get standing-data
+        run: |
+          mkdir -p data/standing-data
+          curl -sfL --retry 3 https://codeload.github.com/vradarserver/standing-data/tar.gz/refs/heads/main \
+            | tar xz --strip-components=1 -C data/standing-data
+
+      # A failure here (a day that would not download) still lets the days that worked be published.
+      - name: Update
+        id: update
+        continue-on-error: true
+        env:
+          ASHA_DATA_DIR: ${{ github.workspace }}/data-branch
+          DATES: ${{ inputs.dates }}
+          AIRPORTS: ${{ inputs.airports }}
+        run: |
+          export ASHA_AIRPORTS="${AIRPORTS//,/ }"
+          bash pipeline/update.sh ${DATES//,/ }
+
+      - name: Publish the data branch
+        id: publish
+        if: ${{ !cancelled() }}
+        env:
+          OLD_TREE: ${{ steps.branch.outputs.old_tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd data-branch
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if [ "$(git write-tree)" = "$OLD_TREE" ]; then
+            echo "Nothing changed, the data branch stays as it is."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -q -m "Update data, $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Fail the run if the update failed
+        if: ${{ steps.update.outcome == 'failure' }}
+        run: |
+          echo "::error::update.sh failed. Days that finished were published. See the Update step."
+          exit 1
+
+  deploy:
+    needs: update
+    # also after a failed update, so data that was published still goes live
+    if: ${{ !cancelled() && needs.update.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

@@ -1,0 +1,77 @@
+# Deploys site/ to GitHub Pages. In the repo settings, Pages source must be "GitHub Actions".
+# It runs on a push to main that touches the site, when update-data.yml calls it after new data, and by hand.
+# The airports' data files are not taken from main: the `data` branch holds the current <code>/data.js for each airport and
+# they are laid over site/data/<code>.js before the upload. The list of airports the page offers (site/airports.js) is
+# rebuilt from the files that are there. Until the branch exists, the site/data/ snapshot committed in main (for opening
+# the site locally) is deployed.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'airports/**'
+      - '.github/workflows/deploy.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer run replaces a queued one, but a running deploy finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Use the data files from the data branch
+        run: |
+          rc=0
+          git ls-remote --exit-code --heads origin data > /dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git fetch --depth=1 origin data
+            n=0
+            for code in $(python3 -I pipeline/airports.py list); do
+              if git cat-file -e "FETCH_HEAD:$code/data.js" 2>/dev/null; then
+                git show "FETCH_HEAD:$code/data.js" > "site/data/$code.js"
+                echo "Using $code/data.js from the data branch: $(wc -c < "site/data/$code.js") bytes"
+                n=$((n + 1))
+              else
+                echo "::warning::The data branch has no $code/data.js, so $code keeps the snapshot in main (if any)."
+              fi
+            done
+            [ "$n" -gt 0 ] || { echo "::error::The data branch has no data file for any airport."; exit 1; }
+          elif [ "$rc" = 2 ]; then
+            echo "::notice::No data branch yet, deploying the site/data/ files that are in main."
+          else
+            echo "::error::Could not list the data branch (git ls-remote exit $rc)."
+            exit 1
+          fi
+
+      - name: List the airports that have data
+        run: python3 -I pipeline/airports.py index site/airports.js site/data
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

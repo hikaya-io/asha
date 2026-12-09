@@ -1,0 +1,2 @@
+# Days that stay in the site data file even when they fall out of the 35-day window, one YYYY-MM-DD per line.
+# Use it for holiday reference days. The day must already be in the airport's combined.csv. Text after # is ignored.

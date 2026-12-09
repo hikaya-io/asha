@@ -1,0 +1,5 @@
+# Generated or downloaded; the published copies live on the `data` branch, not in main.
+# (Anchored with a slash: site/data/<code>.js is a committed snapshot for opening the site locally.)
+/data/
+/data-branch/
+__pycache__/
