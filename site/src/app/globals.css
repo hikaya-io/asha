@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+/* dark: follows the .dark class that next-themes sets, not only the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Placeholder tokens, the same values as legacy/styles.css (the Disha look) so the port starts from
+ * the current page. Components use the role names (bg-bg, text-muted), never raw zinc classes, and
+ * the .dark class switches the values, so components carry no dark: variants. Restyling comes later.
+ */
+:root {
+  --bg: #fafafa;
+  --surface: #f0f0f2;
+  --ink: #18181b;
+  --ink-soft: #3f3f46;
+  --muted: #52525b;
+  --faint: #71717a;
+  --line: #e4e4e7;
+  --accent: #7c3aed;
+  --accent-text: #6d28d9;
+  color-scheme: light;
+}
+.dark {
+  --bg: #18181b;
+  --surface: #222225;
+  --ink: #fafafa;
+  --ink-soft: #d4d4d8;
+  --muted: #a1a1aa;
+  --faint: #a1a1aa;
+  --line: #2e2e33;
+  --accent: #8b5cf6;
+  --accent-text: #c4b5fd;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}

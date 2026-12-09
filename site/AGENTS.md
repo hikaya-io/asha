@@ -1,0 +1,97 @@
+# site/
+
+The asha page: a Next.js 15 (App Router, React 19, TypeScript, Tailwind 4) static export, being ported from the plain HTML/JS/CSS page that now sits in `legacy/`. Behavior and look stay as they are until the port is done; restyling comes after.
+
+## Commands
+
+Run from `site/`, with Node 22 or newer and yarn.
+
+| Command | What it does |
+|---|---|
+| `yarn dev` | Dev server. |
+| `yarn build` | Static export to `out/`. `NEXT_PUBLIC_BASE_PATH=/asha` serves it under a path; `NEXT_DIST_DIR=.next-check` keeps a check build out of the dev server's `.next`. |
+| `yarn test` | Vitest, `tests/**/*.test.ts`. |
+| `yarn lint`, `yarn lint:check`, `yarn format` | ESLint and Prettier (`src/` and `tests/`). |
+| `yarn typecheck` | `tsc --noEmit`. |
+| `yarn golden` | Rewrites `tests/golden/` from the legacy page (see "Golden outputs"). |
+
+## Decisions
+
+- `output: 'export'`, `trailingSlash`, `basePath` from `NEXT_PUBLIC_BASE_PATH`, images unoptimized (`next.config.mjs`, modeled on disha-trails).
+- One page per airport at `/<code>/`. `/` shows the default airport. `?a=<code>` redirects to `/<code>/`.
+- Airport data is JSON in `public/data/<code>.json`, fetched in the browser. Not built yet.
+- Match the legacy look first. Placeholder tokens in `src/app/globals.css` copy the values in `legacy/styles.css`.
+
+## Files
+
+- `legacy/`: the old page, moved with `mv`, untouched. It still opens from `file://` (`legacy/index.html`). Its `data/<code>.js` files are the input of the goldens.
+- `src/app/`: routes. Only a placeholder `page.tsx` so far.
+- `src/components/`: shared components, copied (see "Shared components").
+- `src/lib/site.ts`: site name and `publicPath()` for files in `public/`.
+- `scripts/golden.mjs`, `tests/golden/`: golden outputs of the legacy model.
+
+## Shared components
+
+Copied, not imported. The origin is the file in the sibling repo at the time of the copy (2026-12-09).
+
+| File here | Origin | Changes |
+|---|---|---|
+| `src/components/ThemeProvider.tsx` | `~/Projects/disha-trails/site/src/components/ThemeProvider.tsx` | none (Prettier only) |
+| `src/components/ThemeToggle.tsx` | `~/Projects/disha-trails/site/src/components/ThemeToggle.tsx` | none (Prettier only) |
+| `src/components/Container.tsx` | `~/Projects/disha-trails/site/src/components/Container.tsx` | Prettier line wrap only |
+
+Tooling files copied from `~/Projects/disha-trails/site`: `postcss.config.mjs`, `prettier.config.mjs`, `vitest.config.mjs`, `eslint.config.mjs` (all unchanged). `next.config.mjs`, `package.json`, `tsconfig.json` and `.gitignore` are adapted from the same repo with the MDX, map and trail parts removed. Dependency versions match disha-trails.
+
+Not copied yet: `Button.tsx` and `Logo.tsx` (disha-trails; `Logo` needs `AppIcon`). Copy them when the header and the inputs are ported, and add a row here. `~/Projects/website-2.0/src/components` has the marketing-family `Button`, `Container` and `Logo`; disha-trails' versions are the match for this look (zinc roles, mono caps buttons).
+
+## Golden outputs
+
+`node scripts/golden.mjs` produces `tests/golden/model.json`, `flights.json` and `helpers.json`. The legacy `app.js` is one closure that calls `init()` against the DOM, so the script does not load it as is. It reads `legacy/app.js` as text, cuts it at the line `// Exposed for checks from the console.` (init and `window.ASHA_MODEL` follow it), appends an export of 24 internal functions, and runs the result in a `vm` sandbox next to `legacy/data/sgn.js`. The stubs are only `window`, `location` and `localStorage`, for the two lines that run at load. The file on disk is not modified. The script prints an error if the marker is missing.
+
+What it runs:
+
+- Models: `buildModel` for an ordinary day and a holiday, with the means, percentile curves and booth counts in full, a sample every 30 minutes of the per-day series, and a SHA-256 of the full exact series.
+- 168 `evaluate` cases: 7 landing times (00:05, 06:30, 08:00, 12:00, 16:05, 19:00, 23:55) by the 3 tolerances (30, 45, 60) by the 4 early/late buffers (0, 15, 30, 45), in both models.
+- 48 flight cases at 16:05: three known flights (AAR735 with 43 landings, HVN38 with 15, CDG8073 with 9, which is under `minFlightDays` 10 and falls back to the landing time) and one unknown (ZZ999), at each tolerance, buffer 0 and 15, in both models.
+- Helpers: typed times, `holidayFor` and `weekdayOf` on 18 dates (both ends of the Christmas peak, Tet 2027 and 2028, invalid dates), flight search, `suggestedBuf`, `verdictFrom`, Wilson interval, quantile, text helpers and CSV cell quoting.
+- Flights: the expanded flight list (count, first and last rows, SHA-256) and the by-callsign index.
+
+Numbers are rounded to 6 decimals in the JSON. The SHA-256 fields use the exact values, so a port that matches them matches bit for bit. Two runs give identical files. Rerun only if the legacy code or `legacy/data/sgn.js` changes, and say why in the commit.
+
+Not covered: anything that draws (charts, map, card text, table, tiles), the URL hash and input handling, `readHash`, `todayLocal`.
+
+## Port map
+
+`legacy/app.js`, 1,698 lines (not 1,671), one IIFE. Line numbers are in that file. The target is where each part is meant to go; none of it is ported yet.
+
+| Lines | Part | Notes | Target |
+|---|---|---|---|
+| 1-31 | Setup and data expansion | `AIRPORT`, `CFG`, `SITE`, `DATA`; `expandFlights` unpacks the compact `data.js` | `src/lib/data.ts` |
+| 32-169 | Model build | `wrap`, `rawArrivals` (42), `gapMask` (58), `valuesAt` (72), `mean`, `buildModel` (104), `hourBefore`, `wideMix` (155) | `src/lib/model.ts` |
+| 78-98, 170-321 | Wait model | `queueWait` (82); `quantile`, `hallMin`, `summarize`, `distAt`, `countUnknown` (207), `knownWaits` (234), `countKnown`, `verdictFrom` (257), `wilson`, `evaluate` (275) | `src/lib/model.ts`, `src/lib/wait.ts` |
+| 322-380 | Window and holidays | `inWindow`; `parseDate`, `lunarNewYear` (uses `Intl` Chinese calendar), `ruleWindow`, `holidayFor` (372) | `src/lib/holidays.ts` |
+| 381-522 | Page helpers, state and hash | formatters (`hhmm`, `nf`), 12/24 format storage, `parseTypedTime` (448), `todayLocal`, `readHash`/`writeHash` (472, 493), `state`, `modelFor`, day note | `src/lib/format.ts`, a state hook |
+| 523-629 | Inputs | chips, `syncInputs`, `onInput`, time picker, 12/24 switch | `src/components/inputs/` |
+| 630-786 | Flight search | `flightNo`, `normFlight`, `flightIndex` (645), `findFlight`, flight list, early/late hint (`suggestedBuf`, `renderBufHint`), miss messages | `src/lib/flights.ts`, a component |
+| 787-852 | Map hookup | `buildRoutes`, `renderMap`, row hover and pin; draws with `legacy/map.js` (177 lines, `AshaMap`) and `legacy/world.js` | `src/components/RouteMap.tsx` |
+| 853-961 | Card and tiles | verdict text, `countSentence`, `overrunLine`, `renderCard` (889), `infoTip`, `renderTiles` (947) | `src/components/` |
+| 962-1280 | Charts | shared SVG helpers 962-1077 (scales, axes, marker, pointer readout); `chart1` wait by time (1078), `chart3` flight spread (1163), `chart2` arrivals and booths (1207) | `src/components/charts/` |
+| 1281-1353 | Flight table | `confReason`, `renderTable` | `src/components/` |
+| 1354-1454 | Methodology | `holidayList`, `capacityFacts`, `bookNote`, `renderHow` | `src/components/` |
+| 1455-1495 | Section nav | scroll links, `drawCharts` | `src/components/` |
+| 1496-1589 | Data table and CSV | `sortedFlights`, `matching`, `renderAll` (max 500 rows), `buildDaySummary`, `csvCell`, `downloadCsv` (1572) | `src/components/`, `src/lib/csv.ts` |
+| 1590-1698 | Update loop and init | `update`, `wireTips`, `applyAirportText`, `wireAirportSwitch`, `init`, resize handling, `window.ASHA_MODEL` | React state and effects |
+
+The other legacy files: `index.html` (297 lines, the markup the code fills in), `privacy.html` (64), `styles.css` (1,734), `select-airport.js` (picks `?a=` and `document.write`s the data script), `theme.js` (theme toggle, stores `asha-theme`), `airports.js` (airport list), `world.js` (land outlines), `fonts/`.
+
+## Outside this folder
+
+Not changed here, and they still point at the old layout. Fix them before the next pipeline or deploy run:
+
+- `pipeline/update.sh`, `pipeline/clean.py` and `.github/workflows/{deploy,backfill}.yml` write `site/data/<code>.js` and `site/airports.js`. Those now live in `site/legacy/`. The new site wants `site/public/data/<code>.json`, so the pipeline needs a JSON output (and the deploy needs `yarn build`) in the step that ports the data loading.
+- `pipeline/make_world.py` writes `site/world.js`.
+- `README.md` ("Run it locally") says to open `site/index.html`; it is now `site/legacy/index.html`.
+
+## Found while building the goldens
+
+- `holidayFor` puts the start of Tet 2027 at 2027-01-28, not 2027-01-27 (10 days before the anchor). Node's ICU gives 2027-02-07 as the first day of the lunar year, one day after the date I expected (2027-02-06). Not checked against an authority. The goldens record what the legacy code does, so the port must match it. If it is wrong, fix it after the port, not during.
