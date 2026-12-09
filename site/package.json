@@ -9,8 +9,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\"",
     "lint:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" && eslint \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\"",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "golden": "node scripts/golden.mjs"
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=22.0.0"

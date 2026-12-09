@@ -1,6 +1,6 @@
 # site/
 
-The asha page: a Next.js 15 (App Router, React 19, TypeScript, Tailwind 4) static export, being ported from the plain HTML/JS/CSS page that now sits in `legacy/`. Behavior and look stay as they are until the port is done; restyling comes after.
+The asha page: a Next.js 15 (App Router, React 19, TypeScript, Tailwind 4) static export, ported from the plain HTML/JS/CSS page that sits in `legacy/` until it moves out of the repo. It behaves and looks as the old page did (checked 2026-12-09, see "Parity check"); restyling comes next.
 
 ## Commands
 
@@ -13,22 +13,23 @@ Run from `site/`, with Node 22 or newer and yarn.
 | `yarn test` | Vitest, `tests/**/*.test.ts`. |
 | `yarn lint`, `yarn lint:check`, `yarn format` | ESLint and Prettier (`src/` and `tests/`). |
 | `yarn typecheck` | `tsc --noEmit`. |
-| `yarn golden` | Rewrites `tests/golden/` from the legacy page (see "Golden outputs"). |
 
 ## Decisions
 
 - `output: 'export'`, `trailingSlash`, `basePath` from `NEXT_PUBLIC_BASE_PATH`, images unoptimized (`next.config.mjs`, modeled on disha-trails).
 - One page per airport at `/<code>/`. `/` shows the default airport. `?a=<code>` redirects to `/<code>/`.
-- Airport data is JSON in `public/data/<code>.json`, fetched in the browser. Not built yet.
+- Airport data is JSON in `public/data/<code>.json`, fetched in the browser.
 - Match the legacy look first. Placeholder tokens in `src/app/globals.css` copy the values in `legacy/styles.css`.
 
 ## Files
 
-- `legacy/`: the old page, moved with `mv`, untouched. It still opens from `file://` (`legacy/index.html`). Its `data/<code>.js` files are the input of the goldens.
-- `src/app/`: routes. Only a placeholder `page.tsx` so far.
+- `legacy/`: the old page, moved with `mv`, untouched. It still opens from `file://` (`legacy/index.html`). Nothing in the build or tests reads it.
+- `src/app/`: routes. `/` and `[airport]/` render `AirportPage`; `privacy/`, `robots.ts`, `sitemap.ts`.
+- `src/components/asha/`: the dashboard (`AshaApp` loads the data, `useAsha` holds the state and the URL hash).
+- `src/lib/model/`: the model, ported from `legacy/app.js`.
 - `src/components/`: shared components, copied (see "Shared components").
 - `src/lib/site.ts`: site name and `publicPath()` for files in `public/`.
-- `scripts/golden.mjs`, `tests/golden/`: golden outputs of the legacy model.
+- `tests/golden/`: golden outputs of the legacy model, fixed. `tests/helpers/airport-data.ts` reads `public/data/sgn.json`, the input the tests run the port on.
 
 ## Shared components
 
@@ -51,7 +52,7 @@ Tooling files copied from `~/Projects/disha-trails/site`: `postcss.config.mjs`, 
 
 ## Golden outputs
 
-`node scripts/golden.mjs` produces `tests/golden/model.json`, `flights.json` and `helpers.json`. The legacy `app.js` is one closure that calls `init()` against the DOM, so the script does not load it as is. It reads `legacy/app.js` as text, cuts it at the line `// Exposed for checks from the console.` (init and `window.ASHA_MODEL` follow it), appends an export of 24 internal functions, and runs the result in a `vm` sandbox next to `legacy/data/sgn.js`. The stubs are only `window`, `location` and `localStorage`, for the two lines that run at load. The file on disk is not modified. The script prints an error if the marker is missing.
+`tests/golden/model.json`, `flights.json` and `helpers.json` were written once from the legacy page by `scripts/golden.mjs`, which was removed on 2026-12-09 once the port matched (`git show 6659c28:site/scripts/golden.mjs` restores it). They are now a fixed reference; don't regenerate them. If the model changes on purpose, change the expected values in the tests and say why in the commit. How the script worked: The legacy `app.js` is one closure that calls `init()` against the DOM, so the script does not load it as is. It reads `legacy/app.js` as text, cuts it at the line `// Exposed for checks from the console.` (init and `window.ASHA_MODEL` follow it), appends an export of 24 internal functions, and runs the result in a `vm` sandbox next to `legacy/data/sgn.js`. The stubs are only `window`, `location` and `localStorage`, for the two lines that run at load. The file on disk is not modified. The script prints an error if the marker is missing.
 
 What it runs:
 
@@ -61,13 +62,13 @@ What it runs:
 - Helpers: typed times, `holidayFor` and `weekdayOf` on 18 dates (both ends of the Christmas peak, Tet 2027 and 2028, invalid dates), flight search, `suggestedBuf`, `verdictFrom`, Wilson interval, quantile, text helpers and CSV cell quoting.
 - Flights: the expanded flight list (count, first and last rows, SHA-256) and the by-callsign index.
 
-Numbers are rounded to 6 decimals in the JSON. The SHA-256 fields use the exact values, so a port that matches them matches bit for bit. Two runs give identical files. Rerun only if the legacy code or `legacy/data/sgn.js` changes, and say why in the commit.
+Numbers are rounded to 6 decimals in the JSON. The SHA-256 fields use the exact values, so a port that matches them matches bit for bit. Two runs gave identical files. The input was `legacy/data/sgn.js`; `public/data/sgn.json` holds the same days and flights (only `generated` and `updated` differ), and `model.test.ts` checks its hash.
 
 Not covered: anything that draws (charts, map, card text, table, tiles), the URL hash and input handling, `readHash`, `todayLocal`.
 
 ## Port map
 
-`legacy/app.js`, 1,698 lines (not 1,671), one IIFE. Line numbers are in that file. The target is where each part is meant to go; none of it is ported yet.
+`legacy/app.js`, 1,698 lines (not 1,671), one IIFE. Line numbers are in that file. The target was the plan; the port is done, so this table is history. The code now sits in `src/lib/model/` and `src/components/asha/`, not always in the file named here.
 
 | Lines | Part | Notes | Target |
 |---|---|---|---|
@@ -89,14 +90,12 @@ Not covered: anything that draws (charts, map, card text, table, tiles), the URL
 
 The other legacy files: `index.html` (297 lines, the markup the code fills in), `privacy.html` (64), `styles.css` (1,734), `select-airport.js` (picks `?a=` and `document.write`s the data script), `theme.js` (theme toggle, stores `asha-theme`), `airports.js` (airport list), `world.js` (land outlines), `fonts/`.
 
-## Outside this folder
-
-Not changed here, and they still point at the old layout. Fix them before the next pipeline or deploy run:
-
-- `pipeline/update.sh`, `pipeline/clean.py` and `.github/workflows/{deploy,backfill}.yml` write `site/data/<code>.js` and `site/airports.js`. Those now live in `site/legacy/`. The new site wants `site/public/data/<code>.json`, so the pipeline needs a JSON output (and the deploy needs `yarn build`) in the step that ports the data loading.
-- `pipeline/make_world.py` writes `site/world.js`.
-- `README.md` ("Run it locally") says to open `site/index.html`; it is now `site/legacy/index.html`.
-
+## Parity check (2026-12-09)
+Old (`legacy/`, served on its own) and new (`out/`) compared in headless Chrome. The scripts were throwaway, outside the repo.
+- 10 input sets (landing times, all 7 weekdays, holiday dates, flights AAR735, HVN38, CDG8073 and the unknown ZZ999): card, tiles, charts, readouts, both tables, map, methodology and the CSV (bytes and content, two filters) match. Remaining differences are markup only: wrapper `span` and `g` elements, the hour-step labels (now include the visible text), the privacy link (`/privacy/#credits`), and hidden blocks not rendered.
+- Interactions match: slider keys and drag, `[` and `]`, typed times and errors, chart pointer readouts, row hover, pin and keyboard, weekday chips, filters, theme toggle, 12/24h, the hash. The airport switcher was tried with a temporary second airport.
+- One known difference: the old map left the last hovered route on top for good; the new one draws hovered, then pinned, then near routes on top. Same routes, classes and labels.
+- Screenshots at 1440 and 390 px, light and dark, of `/sgn/`, `/` and `/privacy/`: same size, no overflow, under 0.02 percent of pixels differ.
 ## Found while building the goldens
 
 - `holidayFor` puts the start of Tet 2027 at 2027-01-28, not 2027-01-27 (10 days before the anchor). Node's ICU gives 2027-02-07 as the first day of the lunar year, one day after the date I expected (2027-02-06). Not checked against an authority. The goldens record what the legacy code does, so the port must match it. If it is wrong, fix it after the port, not during.

@@ -103,7 +103,7 @@ cd site
 yarn install
 yarn dev            # http://localhost:3000
 ```
-It does not work from `file://`: the page loads its data file with `fetch`, which browsers block for local files. The page shows the airport in the path, for example `/sgn/`. `/` shows the default airport, and an old `/?a=sgn` link redirects to `/sgn/`. A switcher in the header appears only when there are two or more airports. `yarn build` writes the static export to `site/out/` (it needs `NEXT_PUBLIC_SITE_URL`, see `site/.env.example`). More commands are in `site/AGENTS.md`. The old plain HTML page is in `site/legacy/` until the port is done.
+It does not work from `file://`: the page loads its data file with `fetch`, which browsers block for local files. The page shows the airport in the path, for example `/sgn/`. `/` shows the default airport, and an old `/?a=sgn` link redirects to `/sgn/`. A switcher in the header appears only when there are two or more airports. `yarn build` writes the static export to `site/out/` (it needs `NEXT_PUBLIC_SITE_URL`, see `site/.env.example`). More commands are in `site/AGENTS.md`. The old plain HTML page is in `site/legacy/` until it moves out of the repo; nothing reads it.
 Run the pipeline (Python 3 and bash, no installs; needs access to github.com):
 
 ```sh
@@ -144,10 +144,10 @@ The page reads whatever days the data file holds, so it adapts as data arrives:
 - **Now:** a short run of days (SGN started with 2026-12-07 and 2026-12-08). The Methodology text says the page holds N days so far and that one unusual day moves the result. It names no dates.
 - **After backfill:** the last 90 days (`window_days`), loaded with the "Backfill data" workflow (see "Backfill").
 - **Steady state:** the daily workflow adds each new day and the oldest leaves the window. The newest day is usually yesterday, because the archive publishes about 03:30 UTC for the day before. `combined.csv` keeps every day.
-The Methodology text is built in `renderHow()` in `site/legacy/app.js` (not ported yet). It always describes a rolling window, and drops the "N days so far" warning once the window is full. The "The data" list shows the 7 newest days; the table below it covers the whole window.
+The Methodology text is built in `site/src/components/asha/Methodology.tsx`. It always describes a rolling window, and drops the "N days so far" warning once the window is full. The "The data" list shows the 7 newest days; the table below it covers the whole window.
 ## Route map
 
-`site/legacy/map.js` draws the inbound routes as SVG on land outlines from `site/legacy/world.js` (Natural Earth 1:110m, public domain, made once by `pipeline/make_world.py`). The projection is centered on the home airport, so every route is a straight line and the map works for any airport. The map takes plain GeoJSON in (`land`, `routes`) and two highlight lists (`near`, `selected`), with `hover` for table rows. To move to Disha's MapLibre map later, replace `map.js` with a MapLibre version that keeps `AshaMap.render` and `AshaMap.hover`: `routes` becomes a GeoJSON source, the highlights become filters on one line layer, and `app.js` does not change.
+`site/src/components/asha/RouteMap.tsx` draws the inbound routes as SVG on land outlines from `site/src/components/asha/world.json` (Natural Earth 1:110m, public domain, made once by `pipeline/make_world.py`). The projection is centered on the home airport, so every route is a straight line and the map works for any airport. The map takes plain GeoJSON in (`land`, `routes`) and two highlight lists (`near`, `selected`), with `hovered` for table rows. To move to Disha's MapLibre map later, replace `RouteMap.tsx` with a MapLibre component that takes the same props: `routes` becomes a GeoJSON source, the highlights become filters on one line layer, and the components that use it do not change.
 
 ## Deploy
 The site is a static export (`site/out/`). Both hosts build it from `main` and take the data files from the `data` branch.
@@ -171,6 +171,6 @@ Everything runs on standard GitHub-hosted runners, which are free in public repo
 
 ## Data and credits
 
-Flight data: adsb.lol globe_history, under the Open Database License. Routes and aircraft types: vradarserver standing-data, under CC0. The generated data files are offered under the ODbL. The site lists these credits on the privacy page (`site/legacy/privacy.html`, `/privacy/` in the new site), linked from every footer. See `ATTRIBUTION.md` for what each license requires and how this project meets it.
+Flight data: adsb.lol globe_history, under the Open Database License. Routes and aircraft types: vradarserver standing-data, under CC0. The generated data files are offered under the ODbL. The site lists these credits on the privacy page (`/privacy/`, `site/src/app/privacy/page.tsx`), linked from every footer. See `ATTRIBUTION.md` for what each license requires and how this project meets it.
 
 Made by [Hikaya](https://hikaya.io).

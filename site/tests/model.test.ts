@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildModel, evaluate, flightIndex, sortedFlights } from '@/lib/model'
 import type { EvalState, Model } from '@/lib/model'
 import { asGolden, readGolden, sha } from './helpers/golden'
-import { loadLegacy } from './helpers/legacy-data'
+import { loadAirport } from './helpers/airport-data'
 
 const golden = readGolden('model.json')
 const flightsGolden = readGolden('flights.json')
-const { airport, data } = loadLegacy()
+const { airport, data } = loadAirport()
 const cfg = airport.model
 const models: Record<string, Model> = {}
 interface GridCase {
@@ -22,7 +22,7 @@ beforeAll(() => {
 
 describe('input data', () => {
   it('is the data the goldens were made from', () => {
-    const { file } = loadLegacy()
+    const { file } = loadAirport()
     const hash = sha({
       days: data.days,
       flights: data.flights,

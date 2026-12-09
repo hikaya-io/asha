@@ -23,11 +23,11 @@ import {
   WAIT_RECOVERY_MIN,
 } from '@/lib/model'
 import { asGolden, readGolden } from './helpers/golden'
-import { loadLegacy } from './helpers/legacy-data'
+import { loadAirport } from './helpers/airport-data'
 
 const g = readGolden('helpers.json')
 const model = readGolden('model.json')
-const { airport, data } = loadLegacy()
+const { airport, data } = loadAirport()
 const cfg = airport.model
 const idx = flightIndex(data)
 const known: string[] = model.meta.inputs.knownFlights

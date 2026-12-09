@@ -3,6 +3,7 @@
 Build order: settings and validation first, then the pure model functions, then the page, then the cross-checks. Reuses `buildModel()`, `waitMasks`, `valuesAt()`, `flightIndex()` and the existing part 2 renderers. No new files in `site/`, no new dependencies. Andrew approved this spec, including D11 (recorded in design.md).
 
 Only the person running the plan ticks the boxes, after the task's Check passes.
+Note (2026-12-09): `site/` is now a Next.js app in TypeScript. The model functions named below live in `site/src/lib/model/`; `site/app.js` is gone (the old copy is in `site/legacy/` until it moves out).
 
 ### Phase 1 — Settings (R9)
 

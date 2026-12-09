@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// Sanity checks on the golden files written by scripts/golden.mjs. The port's own tests compare its output to these.
+// Sanity checks on the golden files, made from the old page by scripts/golden.mjs (removed after
+// the port; see site/AGENTS.md). The port's own tests compare its output to these.
 const dir = join(__dirname, 'golden')
 const read = (name: string) => JSON.parse(readFileSync(join(dir, name), 'utf8'))
 

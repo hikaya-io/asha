@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** SHA-256 of a value's JSON, as scripts/golden.mjs computes it (exact numbers, key order as built). */
+/** SHA-256 of a value's JSON, as the golden script computed it (exact numbers, key order as built). */
 export function sha(v: unknown): string {
   return createHash('sha256').update(JSON.stringify(v)).digest('hex')
 }
@@ -12,7 +12,7 @@ const r6 = (n: unknown) =>
 
 /**
  * Brings a port's output to the form stored in the golden files: through JSON (NaN becomes null, undefined keys drop)
- * and rounded to 6 decimals as scripts/golden.mjs does. There is no tolerance beyond that rounding.
+ * and rounded to 6 decimals as the golden script did. There is no tolerance beyond that rounding.
  */
 export function asGolden<T = unknown>(v: unknown): T {
   const round = (x: unknown): unknown =>
