@@ -33,13 +33,7 @@ export function holidayWindowText(h: Holiday): string {
     (h.anchor != null ? ', with the lunar new year on ' + shortMs(h.anchor) : '')
   )
 }
-/** Names as a list joined with "or": "A", "A, or B", "A, B, or C". */
-function orList(names: string[]): string {
-  return names.length < 2
-    ? names.join('')
-    : names.slice(0, -1).join(', ') + ', or ' + names[names.length - 1]
-}
-/** The line under the date: the holiday peak it falls in, or the peaks to pick from. */
+/** The line under the date: the holiday peak it falls in, or empty outside a peak. */
 export function dayNote(cfg: AirportModelConfig, h: Holiday | null): string {
   if (h) {
     const counters = pct(cfg.holidayCapacityUplift || 1)
@@ -57,13 +51,7 @@ export function dayNote(cfg: AirportModelConfig, h: Holiday | null): string {
       (counters ? ', and ' + counters + ' percent more counters open.' : '.')
     )
   }
-  const names = (cfg.holidays || []).map((r) => r.name)
-  return (
-    'This date is not in a holiday peak.' +
-    (names.length
-      ? ' To see how a holiday peak changes the wait, pick a date during ' + orList(names) + '.'
-      : '')
-  )
+  return ''
 }
 /**
  * The number the verdict uses (R4.4). An unknown flight with an early/late window gets a share of the time over the

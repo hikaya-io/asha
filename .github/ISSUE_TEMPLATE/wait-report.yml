@@ -1,17 +1,15 @@
-name: Real wait report
-description: Tell us how long immigration actually took, so we can check the estimate.
+name: Real wait
+description: How long immigration actually took, so we can check the estimate.
 title: "[Wait] "
 labels: ["user-report", "estimate"]
 body:
   - type: markdown
     attributes:
-      value: |
-        Real waits are the best way to check the model. One report helps. Please don't include your name, passport details or booking reference.
+      value: Please don't include your name, passport details or booking reference.
   - type: input
     id: airport
     attributes:
       label: Airport
-      description: The airport code, such as SGN.
     validations:
       required: true
   - type: input
@@ -25,43 +23,28 @@ body:
     id: landing_time
     attributes:
       label: Landing time
-      description: Local time the plane landed, or the scheduled time if you don't know. Say which.
+      description: Local time, such as 16:05.
     validations:
       required: true
   - type: input
     id: flight
     attributes:
       label: Flight number
-      description: Optional, such as VJ821.
+      description: Optional.
   - type: input
     id: actual_wait
     attributes:
       label: Minutes from leaving the plane to passing immigration
-      description: Your best estimate in minutes. A range is fine.
+      description: Say if you timed it or are guessing.
     validations:
       required: true
-  - type: dropdown
-    id: how_measured
-    attributes:
-      label: How do you know?
-      options:
-        - I timed it
-        - I estimated it from memory
-        - Someone told me
-    validations:
-      required: true
-  - type: input
-    id: shown
-    attributes:
-      label: What the page showed
-      description: The likely wait and range for that landing time, if you checked.
   - type: textarea
     id: notes
     attributes:
       label: Anything else
-      description: Visa on arrival or e-visa, fast track, number of booths open, weather delays.
+      description: Optional. Such as e-visa or visa on arrival, or fast track.
   - type: input
     id: page
     attributes:
       label: Page address
-      description: Filled in for you. It holds the inputs you had set.
+      description: Filled in for you.

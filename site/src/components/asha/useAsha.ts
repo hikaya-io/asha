@@ -16,6 +16,7 @@ import {
   wrap,
 } from '@/lib/model'
 import type { Model, TimeFormat } from '@/lib/model'
+import { setPageInputs } from '@/lib/report'
 import type { AshaAirport, AshaData, AirportModelConfig } from '@/types'
 /** The inputs, as the URL hash holds them. `fl` is a callsign, or "" for no flight. */
 export interface PageState {
@@ -127,6 +128,20 @@ export function useAsha(airport: AshaAirport, data: AshaData) {
     [model, cfg, st.t, st.tol, st.buf, st.fl],
   )
   const idx = useMemo(() => flightIndex(data), [data])
+  // The help menu fills the wait report from what the reader entered: a landing time, date or flight counts once they
+  // change it or it came in the address, so the page's defaults (4 PM, today) are never sent as their answer.
+  const [fromHash] = useState(() => new URLSearchParams(window.location.hash.replace(/^#/, '')))
+  useEffect(() => {
+    const o = opened.current
+    const set = (k: string, changed: boolean) => changed || fromHash.has(k)
+    const fl = st.fl && idx[st.fl]
+    setPageInputs({
+      landingDate: set('d', st.date !== o.date) ? st.date : undefined,
+      landingTime: set('t', st.t !== o.t) ? hhmm(st.t, '24') : undefined,
+      flight: fl ? fl.no || fl.cs : undefined,
+    })
+    return () => setPageInputs({})
+  }, [st, idx, fromHash])
   /** A minute of the day in the chosen 12 or 24 hour format. */
   const tm = useCallback((m: number) => hhmm(m, st.f), [st.f])
 

@@ -1,20 +1,19 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { contextFromLocation, reportUrl } from '@/lib/report'
+import { getPageInputs, reportUrl } from '@/lib/report'
 import type { ReportKind } from '@/lib/report'
 
 const ITEMS: { kind: ReportKind; label: string }[] = [
   { kind: 'wait-report', label: 'Share a real wait' },
-  { kind: 'data-problem', label: 'Report a data problem' },
-  { kind: 'bug', label: 'Report a bug' },
-  { kind: 'suggestion', label: 'Suggest an idea' },
+  { kind: 'feedback', label: 'Report a problem or idea' },
 ]
 
 /**
- * The round help button fixed to the bottom-right corner (as in minou). It opens a short menu above it; each choice opens GitHub's new-issue form for
- * that kind, with the airport and the page address (which holds the inputs) filled in. The site has no
- * server, so the reader needs a GitHub account to send it. Escape or a click outside closes the menu.
+ * The round help button fixed to the bottom-right corner (as in minou). It opens a short menu above it; each choice
+ * opens GitHub's new-issue form for that kind with the page address filled in. The wait report also gets the landing
+ * time, date and flight the reader entered on the page. The site has no server, so the reader needs a GitHub account
+ * to send it. Escape or a click outside closes the menu.
  */
 export function HelpMenu({ defaultAirport }: { defaultAirport: string }) {
   const pathname = usePathname()
@@ -45,11 +44,12 @@ export function HelpMenu({ defaultAirport }: { defaultAirport: string }) {
   function toggle() {
     if (!open) {
       const m = /^\/([a-z]{3,4})\/?$/i.exec(pathname)
-      const ctx = contextFromLocation(
-        window.location,
-        m ? m[1] : defaultAirport,
-        navigator.userAgent,
-      )
+      const ctx = {
+        ...getPageInputs(),
+        airport: (m ? m[1] : defaultAirport).toUpperCase(),
+        page: window.location.href,
+        userAgent: navigator.userAgent,
+      }
       setLinks(
         Object.fromEntries(ITEMS.map((i) => [i.kind, reportUrl(i.kind, ctx)])) as Record<
           ReportKind,
@@ -102,7 +102,9 @@ export function HelpMenu({ defaultAirport }: { defaultAirport: string }) {
               </a>
             </li>
           ))}
-          <li className="help-note">Opens GitHub. You need an account to send it.</li>
+          <li className="help-note">
+            Opens GitHub. You need to be logged into to report an issue.
+          </li>
         </ul>
       )}
     </div>

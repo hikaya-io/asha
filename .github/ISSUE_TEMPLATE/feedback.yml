@@ -1,0 +1,21 @@
+name: Problem or idea
+description: Something broken, data that looks wrong, or an idea.
+labels: ["user-report"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: What's wrong, or what would help?
+      description: For wrong data, give the flight and date. Drag in a screenshot if it helps.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Filled in for you. It holds the inputs you had set.
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      description: Filled in for you.
