@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   BUFS,
   WD,
@@ -95,8 +95,11 @@ export function useAsha(airport: AshaAirport, data: AshaData) {
   const [st, setSt] = useState<PageState>(() => readHash(cfg, airport.timezone))
   const patch = useCallback((p: Partial<PageState>) => setSt((s) => ({ ...s, ...p })), [])
 
-  // The hash follows the inputs without adding history entries; a hash typed in by hand is read back.
+  // The hash follows the inputs without adding history entries; a hash typed in by hand is read back. The state the
+  // page opened with is not written, so a plain visit keeps a plain address.
+  const opened = useRef(st)
   useEffect(() => {
+    if (st === opened.current) return
     const h = hashFor(st)
     try {
       history.replaceState(null, '', h)
