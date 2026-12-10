@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How the estimate works
+    url: https://github.com/hikaya-io/asha#the-queue-model
+    about: The assumptions behind the wait estimate, before you report it as wrong.

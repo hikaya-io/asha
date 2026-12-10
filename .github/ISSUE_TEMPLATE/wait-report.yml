@@ -1,0 +1,50 @@
+name: Real wait
+description: How long immigration actually took, so we can check the estimate.
+title: "[Wait] "
+labels: ["user-report", "estimate"]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't include your name, passport details or booking reference.
+  - type: input
+    id: airport
+    attributes:
+      label: Airport
+    validations:
+      required: true
+  - type: input
+    id: landing_date
+    attributes:
+      label: Landing date
+      description: Local date, YYYY-MM-DD.
+    validations:
+      required: true
+  - type: input
+    id: landing_time
+    attributes:
+      label: Landing time
+      description: Local time, such as 16:05.
+    validations:
+      required: true
+  - type: input
+    id: flight
+    attributes:
+      label: Flight number
+      description: Optional.
+  - type: input
+    id: actual_wait
+    attributes:
+      label: Minutes from leaving the plane to passing immigration
+      description: Say if you timed it or are guessing.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Optional. Such as e-visa or visa on arrival, or fast track.
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Filled in for you.

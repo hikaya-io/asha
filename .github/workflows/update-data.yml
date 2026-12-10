@@ -94,7 +94,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd data-branch
-          git init -q -b data
+          # Same object format as the repo (SHA-256); a default git init makes SHA-1, which GitHub refuses to take.
+          git init -q -b data --object-format="$(git -C .. rev-parse --show-object-format)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A

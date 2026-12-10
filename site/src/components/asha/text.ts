@@ -33,16 +33,25 @@ export function holidayWindowText(h: Holiday): string {
     (h.anchor != null ? ', with the lunar new year on ' + shortMs(h.anchor) : '')
   )
 }
-/** The line under the date: the holiday peak it falls in, or the list of peaks. */
+/** The line under the date: the holiday peak it falls in, or empty outside a peak. */
 export function dayNote(cfg: AirportModelConfig, h: Holiday | null): string {
-  if (h) return h.name + ' peak (' + holidayWindowText(h) + '): ' + holidayEffect(cfg) + '.'
-  const names = (cfg.holidays || []).map((r) => r.name)
-  return (
-    'Ordinary day.' +
-    (names.length
-      ? ' Holiday peaks: ' + names.join('; ') + '. Pick a date in one to see the effect.'
-      : '')
-  )
+  if (h) {
+    const counters = pct(cfg.holidayCapacityUplift || 1)
+    return (
+      'This date is in the ' +
+      h.name +
+      ' peak (' +
+      holidayWindowText(h) +
+      '). The page assumes ' +
+      pct(cfg.holidayTrafficUplift) +
+      ' percent more passengers, with ' +
+      Math.round(cfg.loadFactor.holiday * 100) +
+      ' percent of seats filled instead of ' +
+      Math.round(cfg.loadFactor.ordinary * 100) +
+      (counters ? ', and ' + counters + ' percent more counters open.' : '.')
+    )
+  }
+  return ''
 }
 /**
  * The number the verdict uses (R4.4). An unknown flight with an early/late window gets a share of the time over the
@@ -96,11 +105,11 @@ export function overrunLine(c: Count): string {
     '** over your max wait.'
   )
 }
-/** The same as a clause for the line under the verdict word ("it ran over ..."). */
+/** The same as a clause for the line under the verdict word ("your wait would go over your max wait ..."). */
 export function countClause(c: Count, ev: Evaluation): string {
   return !ev.own && ev.buf > 0
-    ? 'it ran over ' + pctText(c.p) + ' of the time'
-    : 'it ran over on ' + c.x + ' of the last ' + dayText(c.n)
+    ? 'your wait would go over your max wait ' + pctText(c.p) + ' of the time'
+    : 'your wait would have gone over your max wait on ' + c.x + ' of the last ' + dayText(c.n)
 }
 /** The range in one plain sentence (R7.9). n is the number of days the range is taken over. */
 export function rangeSentence(n: number): string {
@@ -121,14 +130,14 @@ export function scenarioLine(label: string, sentence: string): string {
 /** How the hall minute is reached, for the chart summaries: the walk, plus the middle of the deplaning spread. */
 export function walkText(ev: Evaluation, cfg: AirportModelConfig, tm: TimeText): string {
   return (
-    'landing ' +
+    'landing at ' +
     tm(ev.t) +
-    ', plus the ' +
+    ', a ' +
     ev.walk +
-    ' min walk and about ' +
+    ' min walk, and about ' +
     Math.round(cfg.deplaneSpreadMin / 2) +
-    ' min to leave the plane, with up to ' +
+    ' min to leave the plane (up to ' +
     cfg.deplaneSpreadMin +
-    ' min between the front and the back'
+    ' min from the back)'
   )
 }

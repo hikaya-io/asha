@@ -262,45 +262,40 @@ function WaitChart({ a }: { a: Asha }) {
   }
   const r5 = (m: number) => Math.round(m / 5) * 5
   let longText: string
-  if (!runs.length) longText = 'It stays under your max wait all day.'
-  else if (over >= DAY) longText = 'It is at or over your max wait all day.'
+  if (!runs.length) longText = 'The median wait stays under your max wait all day.'
+  else if (over >= DAY) longText = 'The median wait is at or over your max wait all day.'
   else if (runs.length <= 3)
     longText =
-      'It is at or over your max wait ' +
+      'The median wait is at or over your max wait ' +
       runs.map((r) => B('from ' + tm(r5(r[0])) + ' to ' + tm(r5(r[1])))).join(' and ') +
       '.'
   else
     longText =
-      'It is at or over your max wait in ' +
+      'The median wait is at or over your max wait in ' +
       runs.length +
       ' stretches, ' +
       B(Math.round(over / 6) / 10 + ' hours') +
       ' in total.'
-  const summary =
-    'You reach immigration at about ' +
-    B(tm(ev.hall)) +
-    ' (' +
-    walkText(ev, cfg, tm) +
-    '). The median wait is ' +
-    B(Math.round(ev.est) + ' minutes') +
-    ', ' +
-    (ev.est >= st.tol ? 'at or over' : 'under') +
-    ' your ' +
-    st.tol +
-    ' minute max wait. ' +
-    longText +
-    ' The longest is about ' +
-    B(Math.round(med[peak]) + ' minutes') +
-    ', for people reaching immigration at ' +
-    B(tm(peak)) +
-    '. The shaded band is the middle 80 percent of days, ' +
-    B(Math.round(lo[ev.hall]) + ' to ' + Math.round(hi[ev.hall]) + ' min') +
-    ' at your time. Based on ' +
-    nDays +
-    ' day' +
-    (nDays === 1 ? '' : 's') +
-    '.' +
-    (clipped ? ' The band is cut off at ' + ymax + ' minutes.' : '')
+  const summary = [
+    'You reach immigration at about ' + B(tm(ev.hall)) + ': ' + walkText(ev, cfg, tm) + '.',
+    'At your time the median wait is ' +
+      B(Math.round(ev.est) + ' min') +
+      ', ' +
+      (ev.est >= st.tol ? 'at or over' : 'under') +
+      ' your max wait of ' +
+      st.tol +
+      ' min.',
+    longText,
+    'The median wait is longest at ' +
+      B(tm(peak)) +
+      ', about ' +
+      B(Math.round(med[peak]) + ' min') +
+      '.',
+    'At your time, the middle 80 percent of days waited ' +
+      B(Math.round(lo[ev.hall]) + ' to ' + Math.round(hi[ev.hall]) + ' min') +
+      ' (the shaded band).',
+  ]
+  if (clipped) summary.push('The chart cuts the band off at ' + ymax + ' min.')
   function readout(m: number, isDefault: boolean) {
     return (
       B((isDefault ? 'Your time, reaching the hall at ' : '') + tm(m)) +

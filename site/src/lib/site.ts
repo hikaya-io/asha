@@ -9,3 +9,6 @@ export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$
 export function publicPath(path: string): string {
   return `${BASE_PATH}${path}`
 }
+
+/** The GitHub repo that receives reports from the help menu. */
+export const REPO_URL = 'https://github.com/hikaya-io/asha'

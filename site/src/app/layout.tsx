@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import { HelpMenu } from '@/components/layout/HelpMenu'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { getAirportList } from '@/lib/airport-list'
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteHeader airports={airports} />
           {children}
           <SiteFooter />
+          <HelpMenu defaultAirport={airports[0]?.code ?? ''} />
         </ThemeProvider>
       </body>
     </html>

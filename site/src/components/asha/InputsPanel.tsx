@@ -461,7 +461,7 @@ export function InputsPanel({ a }: { a: Asha }) {
               if (parseDate(e.target.value) != null) patch({ date: e.target.value })
             }}
           />
-          <p className="hint" id="day-note" aria-live="polite">
+          <p className="hint" id="day-note" aria-live="polite" hidden={!holiday}>
             {dayNote(cfg, holiday)}
           </p>
         </div>
