@@ -171,6 +171,6 @@ Everything runs on standard GitHub-hosted runners, which are free in public repo
 
 ## Data and credits
 
-Flight data: adsb.lol globe_history, under the Open Database License. Routes and aircraft types: vradarserver standing-data, under CC0. The generated data files are offered under the ODbL. The site lists these credits on the privacy page (`/privacy/`, `site/src/app/privacy/page.tsx`), linked from every footer. See `ATTRIBUTION.md` for what each license requires and how this project meets it.
+Flight data: adsb.lol globe_history, under the Open Database License. Routes and aircraft types: vradarserver standing-data, under CC0. The generated data files are offered under the ODbL. The site lists these credits on the privacy page (`/privacy/`, `site/src/app/privacy/page.tsx`), linked from every footer. See `ATTRIBUTION.md` for what each license requires and how this project meets it. The code is under the Apache License 2.0 (`LICENSE`). Copies must credit Hikaya, and the Hikaya and asha names and logos are not licensed (`NOTICE`).
 
 Made by [Hikaya](https://hikaya.io).

@@ -18,7 +18,7 @@ What the ODbL asks (section numbers from the license text):
 | 4.4 Share alike: a published derived database stays under the ODbL (or a compatible license). | The same data files. Extracting the SGN arrivals into a new database counts as a derivative database (4.4 b). | The data files are offered under the ODbL. This is why the repo says so in the README and in `DATA-LICENSE.txt`. We treat all of them as covered, whether or not the SGN extract is a "substantial part". |
 | 4.6 Offer the derived database to recipients in machine-readable form, free over the internet. | Same. | `combined.csv` (every day) and `arrivals_clean.csv` are public on the `data` branch. The scripts that make them are in the repo, which also meets the "method of making the alterations" option. |
 | 4.7 No terms or technical measures that restrict the license. | The repo and site. | None added. |
-| 4.5 b: a Produced Work does not need the share-alike. | The dashboard's charts and queue estimates. | The dashboard and the code can use any license. The owner picks it. No LICENSE file is in this folder yet. |
+| 4.5 b: a Produced Work does not need the share-alike. | The dashboard's charts and queue estimates. | The dashboard and the code can use any license. The code is under the Apache License 2.0 (`LICENSE`), with attribution and the branding terms in `NOTICE`. |
 
 The ODbL covers the database, not the code. The pipeline scripts and the site are not derived databases, so their license is a free choice.
 
@@ -32,11 +32,11 @@ The ODbL covers the database, not the code. The pipeline scripts and the site ar
 ## What is not covered by these licenses
 
 - Seats, route classes and touchdown times are our estimates. The data says so; do not present them as official figures.
-- The Hikaya name and logo are not under any data license.
+- The Hikaya and asha names and logos are not under any data license or under the code license (`NOTICE`).
 - Not checked: whether GitHub's terms for release downloads limit automated use at this volume (about 3.6 GB per day). The pipeline makes one HEAD request and one download per day.
 
 ## Checklist before the repo goes public
 
 1. The ODbL notice with both links is on the privacy page's Data credits section, linked from the footer (4.3). The footer no longer carries the notice itself.
-2. Pick the code license and add a `LICENSE` file. Not done on purpose.
+2. Done: the code is under the Apache License 2.0 (`LICENSE`). `NOTICE` asks for credit to Hikaya, keeps the names and logos out of the license and points the data files to the ODbL.
 3. After the first update run, check that the `data` branch holds `DATA-LICENSE.txt`.
