@@ -249,6 +249,9 @@ export function Chart({
             tabIndex={0}
             aria-labelledby={`${titleId} ${descId}`}
             focusable="true"
+            // A click focuses the chart without a focus ring; the arrow keys still get one (see globals.css).
+            onPointerDownCapture={(e) => e.currentTarget.setAttribute('data-pointer', '')}
+            onKeyDownCapture={(e) => e.currentTarget.removeAttribute('data-pointer')}
             {...interaction}
           >
             <title id={titleId}>{title}</title>

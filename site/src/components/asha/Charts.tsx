@@ -1,6 +1,6 @@
 'use client'
 import { useMemo } from 'react'
-import { DAY, nf, quantile, mean, round10, shortDate, wrap } from '@/lib/model'
+import { DAY, nf, quantile, mean, round10, wrap } from '@/lib/model'
 import type { FlightEntry, Model } from '@/lib/model'
 import { Axes, Chart, H, M, Marker, WindowBand, makeScales, niceMax } from './Chart'
 import { B } from './Rich'
@@ -68,7 +68,7 @@ function arrivalStats(model: Model) {
 
 /** How many passengers reach immigration, by time of day. */
 function ArrivalsChart({ a }: { a: Asha }) {
-  const { model, ev, cfg, st, tm } = a
+  const { model, ev, st, tm } = a
   const nDays = model.days.length
   const stats = useMemo(() => arrivalStats(model), [model])
   const { meanVals, slotDays, spreads, ymax, peak, anyLeftOut } = stats
@@ -91,11 +91,7 @@ function ArrivalsChart({ a }: { a: Asha }) {
   const yours = meanVals[yourSlot]
   const share = meanVals[peak] ? Math.round((yours / meanVals[peak]) * 100) : 0
   let summary =
-    'You reach immigration at about ' +
-    B(tm(ev.hall)) +
-    ' (' +
-    walkText(ev, cfg, tm) +
-    '). In the 15 minutes from ' +
+    'In the 15 minutes from ' +
     B(tm(yourSlot * PER)) +
     ', about ' +
     B(nf(round10(yours)) + ' passengers') +
@@ -147,14 +143,14 @@ function ArrivalsChart({ a }: { a: Asha }) {
           <span id="c1-title">How many passengers reach immigration, by time of day</span>{' '}
           <Tip id="c1" about="this chart">
             Each bar is the number of passengers reaching immigration in 15 minutes, averaged over
-            the last 90 days. The two dots above and below each bar are a quiet and a busy day at
-            that time (the 10th and 90th percentile of the days). When the tracker missed flights on
-            a day, that day is left out of the bar for those hours.
+            the last {nDays} days. The two dots above and below each bar are a quiet and a busy day
+            at that time (the 10th and 90th percentile of the days). When the tracker missed flights
+            on a day, that day is left out of the bar for those hours.
           </Tip>
         </>
       }
       keys={[
-        { cls: 'sw-bar', label: 'average of the last 90 days' },
+        { cls: 'sw-bar', label: 'average of the last ' + nDays + ' days' },
         { cls: 'sw-dot', label: 'quiet and busy day (10th and 90th percentile)' },
         { cls: 'sw-you', label: 'your landing' },
       ]}
@@ -266,51 +262,51 @@ function WaitChart({ a }: { a: Asha }) {
   }
   const r5 = (m: number) => Math.round(m / 5) * 5
   let longText: string
-  if (!runs.length) longText = 'The median wait stays under your max wait all day.'
-  else if (over >= DAY) longText = 'The median wait is at or over your max wait all day.'
+  if (!runs.length) longText = 'It stays under your max wait all day.'
+  else if (over >= DAY) longText = 'It is at or over your max wait all day.'
   else if (runs.length <= 3)
     longText =
-      'The median wait is at or over your max wait for people reaching immigration ' +
+      'It is at or over your max wait ' +
       runs.map((r) => B('from ' + tm(r5(r[0])) + ' to ' + tm(r5(r[1])))).join(' and ') +
       '.'
   else
     longText =
-      'The median wait is at or over your max wait in ' +
+      'It is at or over your max wait in ' +
       runs.length +
-      ' separate stretches, ' +
+      ' stretches, ' +
       B(Math.round(over / 6) / 10 + ' hours') +
       ' in total.'
   const summary =
-    'At about ' +
+    'You reach immigration at about ' +
     B(tm(ev.hall)) +
     ' (' +
     walkText(ev, cfg, tm) +
-    ') the median wait is ' +
+    '). The median wait is ' +
     B(Math.round(ev.est) + ' minutes') +
     ', ' +
     (ev.est >= st.tol ? 'at or over' : 'under') +
     ' your ' +
-    B(st.tol + ' minute') +
-    ' max wait, with about ' +
-    B(Math.round(model.meanOpen[ev.hall]) + ' of ' + model.cap.booths.max + ' booths') +
-    ' open. ' +
+    st.tol +
+    ' minute max wait. ' +
     longText +
-    ' The longest median wait is about ' +
+    ' The longest is about ' +
     B(Math.round(med[peak]) + ' minutes') +
     ', for people reaching immigration at ' +
     B(tm(peak)) +
+    '. The shaded band is the middle 80 percent of days, ' +
+    B(Math.round(lo[ev.hall]) + ' to ' + Math.round(hi[ev.hall]) + ' min') +
+    ' at your time. Based on ' +
+    nDays +
+    ' day' +
+    (nDays === 1 ? '' : 's') +
     '.' +
-    ' The line is the median across ' +
-    B(nDays + ' day' + (nDays === 1 ? '' : 's')) +
-    '. The shaded band is the middle 80 percent of those days (10th to 90th percentile). It shows how much days differ under one capacity estimate, and it does not include the chance that immigration clears more or fewer passengers an hour than assumed.' +
     (clipped ? ' The band is cut off at ' + ymax + ' minutes.' : '')
-
   function readout(m: number, isDefault: boolean) {
     return (
       B((isDefault ? 'Your time, reaching the hall at ' : '') + tm(m)) +
       ': median wait ' +
       Math.round(med[m]) +
-      ' min, middle 80 percent of days ' +
+      ' min, and the middle 80 percent of days waited ' +
       Math.round(lo[m]) +
       ' to ' +
       Math.round(hi[m]) +
@@ -389,14 +385,15 @@ function SpreadChart({ a, entry }: { a: Asha; entry: FlightEntry }) {
     <>
       <span id="c3-title">How early or late {e.no} lands</span>{' '}
       <Tip id="c3" about="this chart">
-        One dot per day the flight landed. The line is the flight's usual landing time, the middle
-        of its landings in the data. The data has no schedule, so early and late mean earlier or
+        Each bar counts the days the flight landed within a 10 minute stretch of its usual landing
+        time, the middle of its landings in the data. Bars left of the line are earlier than usual,
+        bars right of it are later. The data has no schedule, so early and late mean earlier or
         later than it usually lands.
       </Tip>
     </>
   )
   const keys = [
-    { cls: 'sw-dot3', label: 'a day it landed' },
+    { cls: 'sw-bar', label: 'days it landed in that 10 minute stretch' },
     { cls: 'sw-mid', label: 'usual landing time' },
   ]
   if (e.landings.length < 2) {
@@ -418,10 +415,26 @@ function SpreadChart({ a, entry }: { a: Asha; entry: FlightEntry }) {
       />
     )
   }
-  const days = data.days.map((d) => d.date)
   const devs = e.landings.map((l) => ({ day: l.day, d: wrap(l.min - e.usual + DAY / 2) - DAY / 2 }))
   const worst = devs.reduce((m, x) => Math.max(m, Math.abs(x.d)), 0)
-  const ymax = niceMax(Math.max(worst * 1.15, 15))
+  // Ten-minute bins, the middle one centered on the usual time (-5 to +5 minutes).
+  const BIN = 10
+  const kmax = Math.max(2, Math.ceil(worst / BIN))
+  const half = kmax * BIN + BIN / 2
+  const counts: number[] = Array(2 * kmax + 1).fill(0)
+  devs.forEach((x) => {
+    counts[Math.max(0, Math.min(2 * kmax, Math.round(x.d / BIN) + kmax))]++
+  })
+  const cmax = Math.max(2, ...counts)
+  const binLabel = (k: number) =>
+    k === 0
+      ? 'within 5 min of usual'
+      : Math.abs(k) * BIN -
+        5 +
+        ' to ' +
+        (Math.abs(k) * BIN + 5) +
+        ' min ' +
+        (k < 0 ? 'early' : 'late')
   const early = devs.filter((x) => x.d < -5).length
   const late = devs.filter((x) => x.d > 5).length
   const onTime = devs.length - early - late
@@ -462,7 +475,7 @@ function SpreadChart({ a, entry }: { a: Asha; entry: FlightEntry }) {
       id="chart3"
       blockId="chart3-block"
       titleId="c3t"
-      title={e.no + ' landing time against its usual time'}
+      title={e.no + ' landings by minutes early or late'}
       descId="c3d"
       desc={desc}
       heading={heading}
@@ -472,62 +485,63 @@ function SpreadChart({ a, entry }: { a: Asha; entry: FlightEntry }) {
       plot={(w) => {
         const iwid = w - M.l - M.r
         const ih = H - M.t - M.b
-        const X = (i: number) => M.l + (n > 1 ? i / (n - 1) : 0.5) * iwid
-        const Y = (v: number) => M.t + ih / 2 - (v / ymax) * (ih / 2)
+        const X = (v: number) => M.l + ((v + half) / (2 * half)) * iwid
+        const Y = (c: number) => M.t + ih - (c / cmax) * ih
+        const ticks = [0, Math.ceil(cmax / 2), cmax].filter((v, k, arr) => arr.indexOf(v) === k)
         return (
           <>
-            {[-ymax, -ymax / 2, 0, ymax / 2, ymax].map((v) => (
+            {ticks.map((v) => (
               <g key={v}>
                 <line className="grid" x1={M.l} x2={w - M.r} y1={Y(v)} y2={Y(v)} />
                 <text className="tick" x={M.l - 6} y={Y(v) + 4} textAnchor="end">
-                  {(v > 0 ? '+' : '') + Math.round(v)}
+                  {v}
                 </text>
               </g>
             ))}
-            <line className="mid" x1={M.l} x2={w - M.r} y1={Y(0)} y2={Y(0)} />
-            {[0, n - 1].map((i) => (
+            {counts.map((c, k) => {
+              if (!c) return null
+              const lo = (k - kmax) * BIN - BIN / 2
+              return (
+                <rect
+                  key={k}
+                  className="bar"
+                  x={X(lo) + 0.5}
+                  y={Y(c)}
+                  width={Math.max(1, X(lo + BIN) - X(lo) - 1)}
+                  height={H - M.b - Y(c)}
+                >
+                  <title>{binLabel(k - kmax) + ': ' + c + (c === 1 ? ' day' : ' days')}</title>
+                </rect>
+              )
+            })}
+            <line className="mid" x1={X(0)} x2={X(0)} y1={M.t} y2={H - M.b} />
+            {[-half, -half / 2, 0, half / 2, half].map((v) => (
               <text
-                key={i}
+                key={v}
                 className="tick"
-                x={X(i)}
+                x={X(v)}
                 y={H - M.b + 18}
-                textAnchor={i === 0 ? 'start' : 'end'}
+                textAnchor={v === -half ? 'start' : v === half ? 'end' : 'middle'}
               >
-                {shortDate({ date: days[i] })}
+                {(v > 0 ? '+' : '') + Math.round(v)}
               </text>
             ))}
             <text className="axis-title" x={M.l + iwid / 2} y={H - 6} textAnchor="middle">
-              Day
+              Minutes early (-) or late (+) against its usual landing time
             </text>
             <text
               className="axis-title"
               transform={`translate(12 ${M.t + ih / 2}) rotate(-90)`}
               textAnchor="middle"
             >
-              Minutes early (-) or late (+)
+              Days
             </text>
-            {devs.map((x, k) => {
-              const i = days.indexOf(x.day)
-              if (i < 0) return null
-              return (
-                <circle key={k} className="you-dot" cx={X(i)} cy={Y(x.d)} r={4}>
-                  <title>
-                    {shortDate({ date: x.day }) +
-                      ': ' +
-                      (x.d === 0
-                        ? 'usual time'
-                        : Math.abs(Math.round(x.d)) + ' min ' + (x.d < 0 ? 'early' : 'late'))}
-                  </title>
-                </circle>
-              )
-            })}
           </>
         )
       }}
     />
   )
 }
-
 /** The charts section: arrivals by time of day, wait by time, and the chosen flight's spread. */
 export function Charts({ a }: { a: Asha }) {
   const entry = a.st.fl ? a.idx[a.st.fl] : undefined

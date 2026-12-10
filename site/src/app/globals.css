@@ -825,6 +825,9 @@ kbd {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+.chart svg[data-pointer]:focus-visible {
+  outline: none;
+}
 
 .readout {
   margin: .75rem 0 0;
@@ -1713,4 +1716,19 @@ th.num {
 
 .airport-select[hidden] {
   display: none;
+}
+.faq-item {
+  border-top: 1px solid var(--line);
+  padding: .5rem 0;
+}
+.faq-item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.faq-item p,
+.faq-item ul {
+  margin: .5rem 0 0;
 }

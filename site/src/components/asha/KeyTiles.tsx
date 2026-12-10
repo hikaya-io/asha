@@ -1,5 +1,6 @@
 'use client'
 import { nf, round10 } from '@/lib/model'
+import { rangeSentence } from './text'
 import { Tip } from './Tip'
 import type { Asha } from './useAsha'
 
@@ -44,8 +45,12 @@ export function KeyTiles({ a }: { a: Asha }) {
         id="est"
         label="wait"
         value={Math.round(ev.est) + ' min'}
-        note={'8 days in 10: ' + Math.round(ev.range.lo) + ' to ' + Math.round(ev.range.hi)}
-        help="The median wait at your time across the recent days of data. The range is the 10th to 90th percentile of those days, so it shows how much the wait changes from day to day under one capacity estimate."
+        note={'most days (8 in 10): ' + Math.round(ev.range.lo) + ' to ' + Math.round(ev.range.hi)}
+        help={
+          'The median wait at your time across the recent days of data. ' +
+          rangeSentence(ev.dist.n || a.model.days.length) +
+          ' It is the 10th to 90th percentile of those days, under one capacity estimate.'
+        }
       />
       <Tile
         id="before"

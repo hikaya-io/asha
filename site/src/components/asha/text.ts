@@ -87,9 +87,12 @@ export function countSentence(
     '.'
   )
 }
-/** How far over the max wait it ran, typically, on the days (or minutes) that ran over; empty when none did. */
+/**
+ * How far over the max wait it ran, typically, on the days (or minutes) that ran over. Empty when none did, or when
+ * the share over is under 1 percent, where one stray day would set the figure.
+ */
 export function overrunLine(c: Count): string {
-  if (c.over === null || c.over === undefined) return ''
+  if (c.over === null || c.over === undefined || c.p < 0.01) return ''
   const n = Math.round(c.over)
   return (
     'When it ran over, it was typically **' +
@@ -103,6 +106,14 @@ export function countClause(c: Count, ev: Evaluation): string {
     ? 'it ran over ' + pctText(c.p) + ' of the time'
     : 'it ran over on ' + c.x + ' of the last ' + dayText(c.n)
 }
+/** The range in one plain sentence (R7.9). n is the number of days the range is taken over. */
+export function rangeSentence(n: number): string {
+  return (
+    "The range is a prediction interval: the span in which a traveler's own day is likely to fall (the middle 80 percent of the " +
+    dayText(n) +
+    ', under the assumed capacity), and not an uncertainty about the average.'
+  )
+}
 export const SCEN_LABEL = {
   slow: 'If immigration handles fewer passengers an hour than assumed, or flights are fuller (an assumption, not data)',
   fast: 'If immigration handles more passengers an hour than assumed, or flights are emptier (an assumption, not data)',
@@ -114,13 +125,14 @@ export function scenarioLine(label: string, sentence: string): string {
 /** How the hall minute is reached, for the chart summaries: the walk, plus the middle of the deplaning spread. */
 export function walkText(ev: Evaluation, cfg: AirportModelConfig, tm: TimeText): string {
   return (
-    ev.walk +
-    ' min walk after landing at ' +
+    'landing ' +
     tm(ev.t) +
-    ', plus about ' +
+    ', plus the ' +
+    ev.walk +
+    ' min walk and about ' +
     Math.round(cfg.deplaneSpreadMin / 2) +
-    ' min for your place in the plane. The front and back of the plane differ by up to ' +
+    ' min to leave the plane, with up to ' +
     cfg.deplaneSpreadMin +
-    ' min'
+    ' min between the front and the back'
   )
 }

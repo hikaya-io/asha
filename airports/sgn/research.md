@@ -84,6 +84,23 @@ How I got the capacity range (my reasoning, not a sourced fact):
 - VnExpress, 2023-04-03: Eurocham reported complaints of hours-long waits. Old.
 - No official live wait data exists, and no source measures the effect of the April 2026 declaration.
 
+### Dated first-hand reports, checked against the model (task 24)
+
+Searched in December 2026 for reports from June 2025 on: Reddit, TripAdvisor, FlyerTalk, Google Maps reviews, blogs and news. Search did not return a usable Reddit thread or Google Maps review. FlyerTalk and LoyaltyLobby pages returned 403 to the fetch tool, so both rows come from search snippets and are not read in full. Model figures are the highest median and 90th percentile for the 2-hour stretch on an ordinary day (43 days to 2026-12-08).
+
+| Date | Time | Passport | Minutes | Timing started and stopped | Model median / p90 | Source and quality |
+|---|---|---|---|---|---|---|
+| Nov 6, year not shown (probably 2025 or 2026) | landed about 20:00 | ASEAN, so not the foreign-passport pace at the counter | "well over half an hour" (about 35 to 45) | landing to leaving the hall, wording unclear | 20–22: 26 / 44 | [FlyerTalk, "Immigration Waiting Times", page 3](https://www.flyertalk.com/forum/asia/2185860-sgn-immigration-waiting-times-3.html). Low to medium: first-hand, but the year is unconfirmed and the wait is vague. |
+| About 2025-12-21, exact arrival date not stated | arrived just before 07:00 on Qatar Airways | not stated, no e-gate for foreigners | "almost 2 hours" | not stated | 06–08: 23 / 41 | [LoyaltyLobby, "Hours long immigration lines"](https://loyaltylobby.com/2025/12/21/hours-long-immigration-lines-at-vietnams-tan-son-nhat-international-airport-sgn-in-ho-chi-minh-city/). Low: reader quote seen only as a snippet, date inferred from the article, and the week before Christmas is not an ordinary day. |
+
+Visa-on-arrival use was not mentioned in either report.
+
+Left out because they fail the scope: the liveandletsfly.com report of a 110-minute wait from 16:30 (December 2024, before June 2025), a Simple Flying review from November 2026 that gives 45 minutes as typical with no date or hour, and fast-track and tour-agency pages whose wait ranges come from staff logs or marketing copy. FlyerTalk's 13:15 report of 45 minutes is a departure.
+
+Bias: people who waited a long time are more likely to post, so the reports lean long. A short wait rarely gets written up.
+
+Result: only one usable report falls between 18:00 and 22:00, and at about 35 to 45 minutes it sits above the model's median (26) and below its 90th percentile (44, borderline). No report at 18:00 to 22:00 runs above the 90th percentile. The one long wait (about 2 hours, 07:00) is outside that window and in holiday season. Two soft reports cannot test the model. Recommendation: keep the current capacity, and collect timed waits at 19:00 to 20:00 (the calibration step in R8) before reconsidering.
+
 ## 6. Entry rules affecting processing
 
 - Pre-arrival declaration at SGN only: mandatory since 2026-04-15 for foreign nationals and overseas Vietnamese on visas. Declare at prearrival.immigration.gov.vn, get a confirmation code or QR to show on arrival. Information to be complete three days before arrival. Exempt: Vietnamese passport holders and transit passengers. Aim is shorter processing. VnExpress, 2026-04-17, https://e.vnexpress.net/news/travel/vietnam-implements-pre-entry-declaration-for-foreign-arrivals-at-tan-son-nhat-airport-5063694.html. Confidence: high. Also reported by Tuoi Tre, VTV, The Star and EY.

@@ -98,10 +98,32 @@ Added after the first build. Tasks 1 to 13 above were checked against the first 
   - Requirements: R2, R3, R4, R10.1, cross-cutting width
   - Files: scratchpad only
   - Check: as above.
-- [ ] 14. Stage only this task's changes by path. Partly done: files whose changes could be separated are staged; `site/app.js`, `site/index.html`, `site/styles.css`, `README.md` and `site/data/sgn.js` are interleaved with the other session's unstaged work, so the patches of this task's changes are kept for Andrew in the session scratchpad (`stage/my-*.patch`).
+- [x] 14. Stage only this task's changes by path. Done 2026-12-10: the files named in the first note are gone with the Next.js port, and every changed file is staged by path; the old patches in the scratchpad (`stage/my-*.patch`) are no longer needed.
   - Requirements: all
   - Files: the files changed above, `specs/wait-stats/*`
   - Check: `git status` shows each in the index; no other session's lines staged (use `git add -p` where a file also holds other work).
+
+### Phase 6 — Close-out after the Next.js port (R4.8, R7.9, R11.2)
+- [x] 20. `overrunLine()` in `site/src/components/asha/text.ts` returns nothing when p is under 1 percent.
+  - Requirements: R4.8
+  - Check: at 07:30, max wait 45, early/late 15 (p under 1%) the card has no overrun line; at 12:08, max wait 30, window 0 (13 of 43) it does.
+- [x] 21. The range as a prediction interval, one sentence from `rangeSentence()` in the range answer of the notes and in the "wait" tile help, with N computed. Restore the R1.3 front-and-back note, the R6.3 band naming in the wait chart summary and readout, the R7.1 90th percentile at the peak and the R7.8 travel-sources clause after the copy edit of 2026-12-10.
+  - Requirements: R1.3, R6.3, R7.1, R7.8, R7.9
+  - Check: the page text at 16:00, max wait 45, early/late 30 has each of them.
+- [x] 22. `window.ASHA_MODEL` set in `AshaApp.tsx` with `buildModel`, `evaluate`, `queueWait`, `rawArrivals`, `parseTypedTime`.
+  - Requirements: R11.2
+  - Check: `Object.keys(window.ASHA_MODEL)` on the built page lists the five.
+- [x] 23. Cross-check of the TypeScript model against the Python port (`/tmp/asha-scratch/v2/xcheck2.py`): every minute at 8 max wait and window cases and all callsigns at 30, 45 and 60, verdict with the margin; 43 days (203,762 and 12,780 comparisons) and the oldest 7 removed (36 days): 0 mismatches.
+  - Requirements: R2, R3, R4, R10.1
+  - Check: as above.
+
+### Phase 7 — Capacity check from public reports (R8, before any change to capacity)
+- [x] 24. Collect first-hand SGN immigration wait reports and compare them with the model. Change no setting.
+  - Requirements: R8
+  - Files: `airports/sgn/research.md` (section 5, "Reported waits") only
+  - Scope: reports from 2025-06 on, foreign-passport arrivals, each with a date, a time (landing or reaching the queue), minutes waited and a link. Sources: Reddit (r/VietNam, r/travel, r/solotravel), TripAdvisor forums, Google Maps reviews of SGN, travel news. Skip reports with no date or no time, and ones already in section 5. Note visa-on-arrival and e-gate use, and where the timing started and stopped.
+  - Model to compare with (ordinary day, 43 days to 2026-12-08, highest median / 90th percentile in minutes by time of reaching immigration): 00–02 31/54, 02–04 32/40, 04–06 17/33, 06–08 23/41, 08–10 21/29, 10–12 26/38, 12–14 30/52, 14–16 36/62, 16–18 36/56, 18–20 40/61, 20–22 26/44, 22–24 35/61. Holiday peak at 18–20: 50/76.
+  - Check: section 5 has a table with one row per report (date, time, passport, minutes, start and stop, link, quality) and the model's median and 90th percentile for the same 2-hour stretch; a closing line says whether reports at 18:00 to 22:00 run above the model's 90th percentile, and recommends keeping or changing capacity. Note the bias: people who waited long post more.
 
 ### Checkpoint — all checks pass; report to Andrew.
 

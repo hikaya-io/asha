@@ -1,6 +1,13 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { expandData } from '@/lib/model'
+import {
+  buildModel,
+  evaluate,
+  expandData,
+  parseTypedTime,
+  queueWait,
+  rawArrivals,
+} from '@/lib/model'
 import { publicPath } from '@/lib/site'
 import type { AshaAirport, AshaData } from '@/types'
 import { Charts } from './Charts'
@@ -14,6 +21,18 @@ import type { AirportFile } from './types'
 import { useAsha } from './useAsha'
 
 type Loaded = { airport: AshaAirport; data: AshaData }
+declare global {
+  interface Window {
+    /** The model functions, for checks from the console (R11.2 in specs/wait-stats). */
+    ASHA_MODEL?: {
+      buildModel: typeof buildModel
+      evaluate: typeof evaluate
+      queueWait: typeof queueWait
+      rawArrivals: typeof rawArrivals
+      parseTypedTime: typeof parseTypedTime
+    }
+  }
+}
 type Load = { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } & Loaded)
 
 /** The page above the data: the server-rendered title and lede, then a message until the model runs. */
@@ -67,6 +86,9 @@ function Ready({ intro, airport, data }: { intro: React.ReactNode } & Loaded) {
  */
 export function AshaApp({ code, intro }: { code: string; intro: React.ReactNode }) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
+  useEffect(() => {
+    window.ASHA_MODEL = { buildModel, evaluate, queueWait, rawArrivals, parseTypedTime }
+  }, [])
   useEffect(() => {
     let live = true
     fetch(publicPath(`/data/${encodeURIComponent(code)}.json`))

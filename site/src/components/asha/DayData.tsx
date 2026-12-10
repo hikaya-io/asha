@@ -6,7 +6,6 @@ import {
   buildCsv,
   buildDaySummary,
   csvFileName,
-  dayLabel,
   localTime,
   matchingFlights,
   nf,
@@ -14,14 +13,37 @@ import {
 } from '@/lib/model'
 import type { Asha } from './useAsha'
 
-/** Every flight the tracker saw: a line per recent day, then a filterable table and a CSV download of it. */
+/** Every flight the tracker saw: an average day for each weekday, then a filterable table and a CSV download of it. */
 export function DayData({ a }: { a: Asha }) {
-  const { airport, data, tm } = a
+  const { airport, data } = a
   const [cls, setCls] = useState('international')
   const [wd, setWd] = useState('all')
   const summary = useMemo(() => buildDaySummary(data.flights), [data.flights])
   const list = useMemo(() => matchingFlights(data.flights, cls, wd), [data.flights, cls, wd])
   const shown = list.slice(0, MAX_ROWS)
+  // Average day for each weekday, using only days with no gaps (a gap would undercount arrivals).
+  const { byWeekday, complete } = useMemo(() => {
+    const days = data.days || []
+    const clean = days.filter((d) => !(d.gaps || []).length && d.arrivals != null)
+    const use = clean.length ? clean : days
+    const rows = WD_NAMES.map((name) => ({ name, days: 0, arrivals: 0, flights: 0, seats: 0 }))
+    use.forEach((d) => {
+      const r = rows[weekdayOf(d.date)]
+      const o = summary[d.date] || { flights: 0, seats: 0 }
+      r.days++
+      r.arrivals += d.arrivals ?? 0
+      r.flights += o.flights
+      r.seats += o.seats
+    })
+    rows.forEach((r) => {
+      if (r.days) {
+        r.arrivals /= r.days
+        r.flights /= r.days
+        r.seats /= r.days
+      }
+    })
+    return { byWeekday: rows, complete: use.length }
+  }, [data.days, summary])
 
   function downloadCsv() {
     const blob = new Blob([buildCsv(list)], { type: 'text/csv;charset=utf-8' })
@@ -44,29 +66,53 @@ export function DayData({ a }: { a: Asha }) {
         {airport.site.tracker_note ||
           'Every arrival the tracker saw. Times are local. Seats are estimates by aircraft type.'}
       </p>
-      <ul id="day-summary" className="plain day-summary" aria-label="Summary for each day">
-        {(data.days || [])
-          .slice(-7)
-          .reverse()
-          .map((d) => {
-            const o = summary[d.date] || { flights: 0, seats: 0 }
-            const g = d.gaps || []
-            const gapText = g.length
-              ? g.length +
-                (g.length === 1 ? ' gap' : ' gaps') +
-                ' (' +
-                g.map((x) => tm(x[0]) + ' to ' + tm(x[1])).join(', ') +
-                ')'
-              : 'no gaps'
-            return (
-              <li key={d.date}>
-                <strong>{dayLabel(d)}</strong>:{' '}
-                {d.arrivals != null ? nf(d.arrivals) + ' arrivals, ' : ''}
-                {nf(o.flights)} international flights, {nf(o.seats)} seats, {gapText}.
-              </li>
-            )
-          })}
-      </ul>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Average day by weekday">
+        <table id="weekday-table" style={{ minWidth: '34rem' }}>
+          <thead>
+            <tr>
+              <th scope="col">Weekday</th>
+              <th scope="col" className="num">
+                Days
+              </th>
+              <th scope="col" className="num">
+                All arrivals
+              </th>
+              <th scope="col" className="num">
+                International
+              </th>
+              <th scope="col" className="num">
+                Other
+              </th>
+              <th scope="col" className="num">
+                International share
+              </th>
+              <th scope="col" className="num">
+                International seats
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {byWeekday.map((r) => (
+              <tr key={r.name}>
+                <th scope="row">{r.name}</th>
+                <td className="num">{r.days}</td>
+                <td className="num">{r.days ? nf(Math.round(r.arrivals)) : 'n/a'}</td>
+                <td className="num">{r.days ? nf(Math.round(r.flights)) : 'n/a'}</td>
+                <td className="num">{r.days ? nf(Math.round(r.arrivals - r.flights)) : 'n/a'}</td>
+                <td className="num">
+                  {r.days && r.arrivals ? Math.round((r.flights / r.arrivals) * 100) + '%' : 'n/a'}
+                </td>
+                <td className="num">{r.days ? nf(Math.round(r.seats)) : 'n/a'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="chart-sub">
+        Averages per day across the {complete} of {data.days.length} days with no tracker gaps, so a
+        day with missing hours does not pull a weekday down. Other means domestic, cargo and
+        anything else that does not go through immigration. Seats are estimates by aircraft type.
+      </p>
       <div className="filters">
         <div className="filter">
           <label htmlFor="f-cls">class</label>

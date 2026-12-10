@@ -27,7 +27,7 @@ export function ResultCard({ a }: { a: Asha }) {
       Math.round(d.p10) +
       ' and ' +
       Math.round(d.p90) +
-      ' min on 8 days in 10' +
+      ' min on most days (8 in 10)' +
       ('noData' in d && d.noData ? '' : ' (' + dayText(d.n) + ')') +
       '. Your max wait is ' +
       st.tol +
@@ -43,7 +43,7 @@ export function ResultCard({ a }: { a: Asha }) {
       : countSentence(ev.count.mid, ev, st.tol, fl, tm),
   )
   const over = overrunLine(ev.count.mid)
-  if (over && ev.count.mid.p >= 0.01) lines.push(over)
+  if (over) lines.push(over)
   ;(['slow', 'fast'] as const).forEach((k) => {
     lines.push(scenarioLine(SCEN_LABEL[k], countSentence(ev.count[k], ev, st.tol, fl, tm)))
   })

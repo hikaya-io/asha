@@ -3,6 +3,7 @@
 **Feature:** the wait estimate and the verdict come from the variation across real days.
 **Status:** Draft for review. Cutoffs (bookShare 0.5, considerShare 0.3, marginMin 10) and `minFlightDays` (10) confirmed by Andrew.
 **Product:** asha (`site/app.js` part 1, `airports/<code>/airport.json`, `pipeline/airports.py`).
+**Note (2026-12-10):** `site/` is now a Next.js app. Read `site/app.js` part 1 as `site/src/lib/model/`, part 2 and `renderHow` as `site/src/components/asha/`, `site/data/<code>.js` as `site/public/data/<code>.json`, and `index.html?a=<code>` as `/<code>/`. `window.ASHA_MODEL` is set in `AshaApp.tsx`.
 **Priority legend:** P0 foundation, P1 MVP, P2 later.
 **Decision record:** "Wait statistics (decided 2026-12-09)" in `~/Projects/brains/work/projects/asha.md`. The sensitivity evidence is in `design.md`.
 
@@ -111,7 +112,7 @@ As a passenger, I want "how often would I have waited too long" in days, so that
    - With a share: "Usually under your max wait (it ran over about <p>% of the time), but if immigration handles fewer passengers an hour than assumed, it ran over about <slow p>% of the time."
    - With a count: "Usually under your max wait (it ran over on X of the last N days), but if immigration handles fewer passengers an hour than assumed, it ran over on X of the last N days."
    The line shall not appear when the verdict is consider because of R4.3 alone.
-8. Below the line of R4.4 the card shall give the typical overrun when at least one day (or minute) ran over the max wait: "When it ran over, it was typically <n> min over your max wait." The overrun is `wait - max wait` at mid settings, over the same days and minutes as p (unknown flight: every unmasked (day, landing minute) pair in the window; known flight: the usable landing days). n is the median, rounded to a whole minute. The line shall not appear when nothing ran over. Scenario lines (R5) do not show an overrun.
+8. Below the line of R4.4 the card shall give the typical overrun when at least one day (or minute) ran over the max wait: "When it ran over, it was typically <n> min over your max wait." The overrun is `wait - max wait` at mid settings, over the same days and minutes as p (unknown flight: every unmasked (day, landing minute) pair in the window; known flight: the usable landing days). n is the median, rounded to a whole minute. The line shall not appear when nothing ran over, or when the share over the max wait (p) is under 1 percent, where one stray day would set the figure. Scenario lines (R5) do not show an overrun.
 
 ### R5 — Scenarios, labeled as assumptions (P1)
 
@@ -139,6 +140,7 @@ As a passenger, I want to see how much the answer depends on an assumption, kept
 6. The notes shall give the first calibration step: timing a few waits in the peak hour (R8).
 7. The notes shall state how much capacity the slow scenario removes, computed from the settings: `1 - secondsPerPassenger.mid / secondsPerPassenger.slow` as a whole percent (12 percent for 75 and 85 s), so that "fewer passengers an hour" has a number. They shall also say that this scenario can raise a verdict from skip to consider and never to book (R4.6).
 8. The notes shall say plainly that "book" is rare under the current assumptions, and why: book needs the usual wait to be at least the margin over the max wait, and under the assumed capacity the model's highest median wait is 39.5 min on an ordinary day, so on an ordinary day the page never says book at a 45 or 60 min max wait, and at 30 min only on a holiday date (30 + 10 is above 39.5). The notes shall say that this rests on the capacity assumption, which has no measured peak wait behind it (R8), and that travel sources describe longer queues. The 39.5 min and the margin shall be computed from the model and settings, not typed into the text, and the text shall list the max waits (`toleranceOptionsMin`) for which `max wait + margin` is at or above that peak.
+9. The notes' answer about the range and the "wait" tile's help text shall say, in one plain sentence: "The range is a prediction interval: the span in which a traveler's own day is likely to fall (the middle 80 percent of the N days, under the assumed capacity), and not an uncertainty about the average." N is computed: the days in the data in the notes, the usable days at the hall minute in the tile.
 
 ### R8 — Calibration log (P2, not built; the first thing to revisit)
 
