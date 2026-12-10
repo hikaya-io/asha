@@ -261,9 +261,8 @@ function WaitChart({ a }: { a: Asha }) {
     }
   }
   const r5 = (m: number) => Math.round(m / 5) * 5
-  let longText: string
-  if (!runs.length) longText = 'The median wait stays under your max wait all day.'
-  else if (over >= DAY) longText = 'The median wait is at or over your max wait all day.'
+  let longText = ''
+  if (over >= DAY) longText = 'The median wait is at or over your max wait all day.'
   else if (runs.length <= 3)
     longText =
       'The median wait is at or over your max wait ' +
@@ -291,10 +290,7 @@ function WaitChart({ a }: { a: Asha }) {
       ', about ' +
       B(Math.round(med[peak]) + ' min') +
       '.',
-    'At your time, the middle 80 percent of days waited ' +
-      B(Math.round(lo[ev.hall]) + ' to ' + Math.round(hi[ev.hall]) + ' min') +
-      ' (the shaded band).',
-  ]
+  ].filter(Boolean)
   if (clipped) summary.push('The chart cuts the band off at ' + ymax + ' min.')
   function readout(m: number, isDefault: boolean) {
     return (
