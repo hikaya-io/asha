@@ -34,14 +34,13 @@ export interface AirportModelConfig {
   minFlightDays: number
   verdict: { bookShare: number; considerShare: number; marginMin: number }
   fastTrack: { priceNote: string; howToBook: string }
-  sources: { label: string; url: string }[]
 }
 
 export interface AirportSiteText {
   title?: string
   description?: string
   lede?: string
-  tracker_note?: string
+  data_note?: string
   home_passport?: string
   ordinary_days_note?: string
   example_flight_prefix?: string

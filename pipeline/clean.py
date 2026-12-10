@@ -230,7 +230,7 @@ for r in out:
     for gs, ge in gaps[r['day_utc_archive']]:
         if m // 60 >= gs // 60 and m // 60 <= (ge - 1) // 60:  # in an hour the gap touches
             r['gap'] = True
-            r['coverage_flag'] = 'DATA GAP (receiver outage suspected)'
+            r['coverage_flag'] = 'DATA GAP (no arrivals for a long stretch)'
             r['note'] = (r['note'] + '; ' if r['note'] else '') + 'in or next to coverage gap'
             break
 
@@ -353,7 +353,7 @@ assert sum(d['arrivals'] for d in dl) == len(flights)
 
 data = dict(generated=now, updated=now, window_days=WINDOW_DAYS, keep_days=sorted(keep), sources=SOURCES,
             home=home, airports=airports, airlines=airlines,
-            source='adsb.lol globe_history daily archives (ADS-B arrivals at %s), routes from vradarserver standing-data; seats are estimates by aircraft type' % HOME_AIRPORT,
+            source='adsb.lol globe_history daily archives (arrivals at %s), routes from vradarserver standing-data; seats are estimates by aircraft type' % HOME_AIRPORT,
             days=dl, tables=dict((k, v[0]) for k, v in tabs.items()), templates=templates, flights=dict(t=tids, m=deltas))
 # One line each for days, tables, templates and flights: keeps the data file small and diffs readable.
 head = dict((k, v) for k, v in data.items() if k not in ('flights', 'days', 'tables', 'templates'))

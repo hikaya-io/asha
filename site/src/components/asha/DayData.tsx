@@ -13,7 +13,7 @@ import {
 } from '@/lib/model'
 import type { Asha } from './useAsha'
 
-/** Every flight the tracker saw: an average day for each weekday, then a filterable table and a CSV download of it. */
+/** Every flight in the data: an average day for each weekday, then a filterable table and a CSV download of it. */
 export function DayData({ a }: { a: Asha }) {
   const { airport, data } = a
   const [cls, setCls] = useState('international')
@@ -62,9 +62,9 @@ export function DayData({ a }: { a: Asha }) {
       <h3 id="all-title" className="h-small sub">
         The data
       </h3>
-      <p className="chart-sub" id="tracker-note">
-        {airport.site.tracker_note ||
-          'Every arrival the tracker saw. Times are local. Seats are estimates by aircraft type.'}
+      <p className="chart-sub" id="data-note">
+        {airport.site.data_note ||
+          'Every arrival in the data. Times are local. Seats are estimates by aircraft type.'}
       </p>
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Average day by weekday">
         <table id="weekday-table" style={{ minWidth: '34rem' }}>
@@ -109,7 +109,7 @@ export function DayData({ a }: { a: Asha }) {
         </table>
       </div>
       <p className="chart-sub">
-        Averages per day across the {complete} of {data.days.length} days with no tracker gaps, so a
+        Averages per day across the {complete} of {data.days.length} days with no data gaps, so a
         day with missing hours does not pull a weekday down. Other means domestic, cargo and
         anything else that does not go through immigration. Seats are estimates by aircraft type.
       </p>
@@ -171,7 +171,7 @@ export function DayData({ a }: { a: Asha }) {
                 <tr key={i}>
                   <td>{WD_NAMES[weekdayOf(f.day)].slice(0, 3)}</td>
                   <td>{localTime(f)}</td>
-                  <td>{f.cs || 'No callsign'}</td>
+                  <td>{f.cs || 'No flight number'}</td>
                   <td>{f.origin || 'Unknown'}</td>
                   <td>{f.country}</td>
                   <td>{(f.type || 'Unknown') + (f.wide ? ' (wide)' : '')}</td>

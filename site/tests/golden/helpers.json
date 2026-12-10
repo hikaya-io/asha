@@ -781,14 +781,14 @@
    "note": "foreign_carrier, coverage gap",
    "v": [
     "route not confirmed",
-    "near a gap in the tracker data"
+    "near a gap in the data"
    ]
   },
   {
    "note": "type unknown; coverage gap",
    "v": [
     "aircraft unknown, seats guessed",
-    "near a gap in the tracker data"
+    "near a gap in the data"
    ]
   }
  ],

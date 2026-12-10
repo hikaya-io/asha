@@ -42,11 +42,11 @@ Airport checks: python3 pipeline/airports.py check validates every airport folde
   index OUT_JSON [DIR] (see the top of airports.py).
 Backfill of a range (90 days, say): the Backfill data workflow runs step 1 and step 4 per chunk of days in parallel jobs, then
   python3 pipeline/merge_rows.py <combined.csv> [--replace] rows.csv ...   merges the chunks for each airport (--replace redoes days already there).
-Arrival rule (step 1): a track segment ends within 14 km of the airport at 2,500 ft or lower (or within 20 km at 1,200 ft or lower) after
+Arrival rule (step 1): a flight segment ends within 14 km of the airport at 2,500 ft or lower (or within 20 km at 1,200 ft or lower) after
   descending at least 1,000 ft over the segment or 500 ft inside 25 km. These numbers are the defaults in airports/defaults.json.
-  Changed 2026-12-09 from a 1,500 ft drop inside 25 km, which missed landings whose tracking ends near 1,000 ft on final (25 of 325 at SGN
+  Changed 2026-12-09 from a 1,500 ft drop inside 25 km, which missed landings whose records end near 1,000 ft on final (25 of 325 at SGN
   on 2026-12-07).
-Notes: seats are estimates by aircraft type (type comes from adsb.lol, then the aircraft database). Touchdown = last tracked point + 3 minutes.
+Notes: seats are estimates by aircraft type (type comes from adsb.lol, then the aircraft database). Touchdown = last recorded position + 3 minutes.
 Step 1 exits with code 2 if the stream was cut off; backfill.sh then deletes the partial file and update.sh reports a failure. The first 300 MB of a tar.aa are only heatmap files, so a partial download of that size finds no arrivals.
 An airport open on a day but with no arrivals at all that day would never get rows in its CSV, so update.sh would try the day on every run. It has not happened at SGN.
-Known gap: the archive of 2026-12-08 UTC has almost no SGN detections from about 15:20 to 19:30 local; clean.py flags those hours.
+Known gap: the archive of 2026-12-08 UTC has almost no SGN arrivals from about 15:20 to 19:30 local; clean.py flags those hours.

@@ -209,7 +209,7 @@ Rows in the `airport.json` field table: `model.minFlightDays`, `model.verdict.bo
 | Condition | Handling | User-facing | Req |
 |---|---|---|---|
 | `model.verdict` or `minFlightDays` missing in the file the page loads | `airports.py check` fails the workflow before publish | None (build fails) | R9.2 |
-| No usable day at the hall minute | Use all days, n flagged | Card line: "No tracker data for this time on any day; this uses all days." | R2.5 |
+| No usable day at the hall minute | Use all days, n flagged | Card line: "No data for this time on any day; this uses all days." | R2.5 |
 | Flight with fewer than `minFlightDays` landings | Unknown-flight path | Card line with its landing count | R3.4 |
 | A day with no unmasked minute in the window | Day not counted | N shows the days counted | R4.1 |
 | Typed flight not found | Unchanged | Unchanged | R11.1 |

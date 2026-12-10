@@ -15,7 +15,7 @@ import { DayData } from './DayData'
 import { FlightsTable } from './FlightsTable'
 import { InputsPanel } from './InputsPanel'
 import { KeyTiles } from './KeyTiles'
-import { Methodology, Sources } from './Methodology'
+import { Methodology } from './Methodology'
 import { FastTrackFacts, ResultCard } from './ResultCard'
 import type { AirportFile } from './types'
 import { useAsha } from './useAsha'
@@ -74,7 +74,6 @@ function Ready({ intro, airport, data }: { intro: React.ReactNode } & Loaded) {
         </h2>
         <Methodology a={a} />
         <DayData a={a} />
-        <Sources a={a} />
       </section>
     </main>
   )

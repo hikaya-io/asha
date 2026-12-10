@@ -891,7 +891,7 @@
     var lines = [], d = ev.dist, nDays = DATA.days.length;
     lines.push("Likely wait <strong>" + mins(ev.est) + "</strong>, between " + Math.round(d.p10) + " and " + Math.round(d.p90) + " min on 8 days in 10" +
       (d.noData ? "" : " (" + dayText(d.n) + ")") + ". Your max wait is " + st.tol + " min.");
-    if (d.noData) lines.push("No tracker data for this time on any day, so these figures use all days.");
+    if (d.noData) lines.push("No data for this time on any day, so these figures use all days.");
     // The line that decided the verdict: book is decided at the max wait plus the margin, consider and skip at the max wait.
     lines.push(ev.verdict === "book" ? countSentence(ev.countBook, ev, st, st.tol + ev.margin) : countSentence(ev.count.mid, ev, st));
     var over = overrunLine(ev.count.mid);
@@ -913,7 +913,7 @@
     var gapMinutes = 0;
     model.masks.forEach(function (mk) { mk.forEach(function (g) { if (g) gapMinutes++; }); });
     var conf = "Based on the last " + nDays + " day" + (nDays === 1 ? "" : "s") + " of flight data (up to " + (DATA.window_days || 90) + "). " +
-      (gapMinutes ? nf(gapMinutes) + " minutes had no tracker data. Each day is left out where its data is missing" +
+      (gapMinutes ? nf(gapMinutes) + " minutes had no data. Each day is left out where its data is missing" +
         (!ev.own && !d.noData && d.n < nDays ? ", so your time uses " + d.n + " of the " + nDays + " days" : "") + ". " : "") + (model.holiday ? currentHoliday().name + " peak adjustment is on (" + holidayEffect() + ")." : "No holiday adjustment on this date.");
 
     var steps = ["skip", "consider", "book"].map(function (k) {
@@ -1146,7 +1146,7 @@
       (yourSlot === peak ? "the busiest time of day." : B(share + " percent") + " of the busiest time.") +
       " The busiest 15 minutes are " + B(hhmm(peak * per) + " to " + hhmm((peak + 1) * per)) + ", with about " + B(nf(round10(meanVals[peak])) + " passengers") + ".";
     if (ev.buf > 0) sum1 += " The shaded band is your " + ev.buf + " minute early/late window.";
-    if (anyLeftOut) sum1 += " Where the tracker missed part of a day, that day is left out of the average at those times.";
+    if (anyLeftOut) sum1 += " Where part of a day is missing, that day is left out of the average at those times.";
     $("summary1").innerHTML = sum1;
 
     function readout(m, isDefault) {
@@ -1287,7 +1287,7 @@
     if (/no type or route/.test(n)) out.push("charter operator, aircraft and route unknown");
     else if (/type unknown/.test(n)) out.push("aircraft unknown, seats guessed");
     if (/flight_no_heuristic|foreign_carrier/.test(n)) out.push("route not confirmed");
-    if (/coverage gap/.test(n)) out.push("near a gap in the tracker data");
+    if (/coverage gap/.test(n)) out.push("near a gap in the data");
     return out;
   }
   function renderTable(model, st, ev) {
@@ -1415,9 +1415,9 @@
     var gapMin = 0;
     gaps.forEach(function (g) { gapMin += g[1] - g[0]; });
     var steps = [
-      "<strong>Find the flights.</strong> Volunteers around the world run small radio receivers that pick up the positions of aircraft overhead. A public archive collects those tracks each day. We pull out the flights that landed here.",
+      "<strong>Find the flights.</strong> adsb.lol publishes a daily archive of flight data. We pull out the flights that landed here.",
       "<strong>Sort them.</strong> Each flight's number tells us where it came from and what type of aircraft it was. We keep the international arrivals, because only they go through immigration.",
-      "<strong>Estimate the passengers.</strong> The tracker gives the aircraft type, not a passenger count, so we guess the seats from the type (for example about 180 for an A320 and about 300 for an A330), using the airline's own layout where we know it. We assume " + lfo + " percent of seats are filled on an ordinary day and " + lfh + " percent in a holiday peak.",
+      "<strong>Estimate the passengers.</strong> The data gives the aircraft type, not a passenger count, so we guess the seats from the type (for example about 180 for an A320 and about 300 for an A330), using the airline's own layout where we know it. We assume " + lfo + " percent of seats are filled on an ordinary day and " + lfh + " percent in a holiday peak.",
       "<strong>Walk to immigration.</strong> Passengers reach the hall " + CFG.taxiWalkMin.narrow + " minutes after landing from a narrow body and " + CFG.taxiWalkMin.wide + " from a wide body (more doors to clear, a longer taxi and walk), spread over " + CFG.deplaneSpreadMin + " minutes. Each flight in the data carries its own type, so the charts use the right delay for every flight. You are never asked for your aircraft. If you enter a flight number, its type is used. Otherwise your walk is the average of the two, weighted by the passengers on the flights that land around your time, and the flights table shows that mix.",
       "<strong>Open the booths.</strong> Every 15 minutes the hall opens enough passport booths to keep up with the next hour's expected arrivals and to clear the people already waiting within " + (bo.clearLineMin || 30) + " minutes. It keeps at least " + bo.min + " open and can open at most " + bo.max + ". Each officer takes about " + bo.secondsPerPassenger.mid + " seconds per passenger, so one booth clears about " + Math.round(3600 / bo.secondsPerPassenger.mid) + " an hour.",
       "<strong>Run the queue.</strong> Each minute, new passengers join the line and the open booths clear what they can. Anyone not cleared stays in the line. The wait is " + (CFG.baseMin || 0) + " minutes to walk to the booth and be processed, plus the time the line takes to clear.",
@@ -1433,8 +1433,8 @@
       sampleNote(),
       dataLine,
       "<strong>Holiday peaks.</strong> The landing date decides whether a peak applies, so you do not pick it. " + holidayList() + " In a peak the model multiplies the passengers by " + CFG.holidayTrafficUplift + ", fills " + lfh + " percent of seats instead of " + lfo + ", and raises counter capacity by " + pct(CFG.holidayCapacityUplift || 1) + " percent. These three numbers are assumptions, because the data holds no real holiday days yet. Tet is found from the lunar calendar in your browser, so it moves each year. It can be a day off the official Vietnamese date, and the days around it are a judgment call.",
-      gaps.length ? "<strong>Some hours are missing.</strong> A receiver sometimes goes offline and misses flights. Across these days that left " + gaps.length + " stretch" + (gaps.length === 1 ? "" : "es") + " of 90 minutes or more with no flights recorded (" + nf(gapMin) + " minutes in all). Nothing is filled in. Each figure uses only the days with data at that time. The wait leaves a day out until " + WAIT_RECOVERY_MIN + " minutes after its gap ends, because the modeled line takes about that long to build up again." : "",
-      "<strong>Some flights are missed.</strong> Receivers lose some aircraft on final approach, and landing times are estimates. Seats are estimates by aircraft type and are not counted passengers.",
+      gaps.length ? "<strong>Some hours are missing.</strong> Across these days there were " + gaps.length + " stretch" + (gaps.length === 1 ? "" : "es") + " of 90 minutes or more with no flights recorded (" + nf(gapMin) + " minutes in all). Nothing is filled in. Each figure uses only the days with data at that time. The wait leaves a day out until " + WAIT_RECOVERY_MIN + " minutes after its gap ends, because the modeled line takes about that long to build up again." : "",
+      "<strong>Some flights are missed.</strong> Some aircraft are missed on final approach, and landing times are estimates. Seats are estimates by aircraft type and are not counted passengers.",
       "<strong>Capacity is an assumption.</strong> The airport does not publish how many booths it has or how fast officers work. The model uses at most " + bo.max + " booths and " + bo.secondsPerPassenger.mid + " seconds per passenger (" + bo.secondsPerPassenger.fast + " fast, " + bo.secondsPerPassenger.slow + " slow), chosen so that waits fall within those reported by travel guides. What matters is passengers an hour against what the booths clear an hour, so the number of booths, seconds per passenger, seats and how full the flights are all move the same ratio. Holiday mode raises the most booths by " + pct(CFG.holidayCapacityUplift || 1) + " percent for extra staff.",
       "<strong>How to check capacity.</strong> Time a few real waits in the busiest hour of the day, from joining the queue to the booth, and note the passport type. A handful of timings at the peak fixes capacity better than any other number. The page has no form for them yet.",
       "<strong>One queue.</strong> Foreign and " + (SITE.home_passport || "national") + " passport lanes differ, but the model treats everyone as one line. A foreign passport holder may wait longer or shorter than shown.",
@@ -1630,7 +1630,7 @@
   function applyAirportText() {
     if (SITE.title) { document.title = SITE.title; $("page-title").textContent = SITE.title; }
     if (SITE.lede) $("page-lede").textContent = SITE.lede;
-    if (SITE.tracker_note) $("tracker-note").textContent = SITE.tracker_note;
+    if (SITE.data_note) $("data-note").textContent = SITE.data_note;
     $("airport-iata").textContent = AIRPORT.iata;
     var m = document.querySelector('meta[name="description"]');
     if (m && SITE.description) m.setAttribute("content", SITE.description);

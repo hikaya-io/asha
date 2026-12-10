@@ -3,7 +3,7 @@
 Usage: (curl -sL <tar.aa url>; curl -sL <tar.ab url>) | python3 step1_extract.py CODE=OUT.jsonl [CODE=OUT.jsonl ...]
 CODE is an airport folder under airports/ (sgn). The archive is read once, in stream mode (nothing is stored on disk),
 and every airport named gets its own file: one JSON line per arrival with keys icao, reg, type, flight, t_utc (epoch
-seconds of the last tracked point) and leg (subsampled track [t, lat, lon, alt_ft]). Prints counts to stderr. A cut-off
+seconds of the last recorded position) and leg (subsampled track [t, lat, lon, alt_ft]). Prints counts to stderr. A cut-off
 stream does not crash: it stops at the cut, reports, keeps what was read and exits with code 2.
 Where an airport is, its pre-filter box and the landing thresholds come from airports/<code>/airport.json and
 airports/defaults.json (see airports.py). Python 3 standard library only.
@@ -49,8 +49,8 @@ def arrivals(doc, A):
         last = seg[-1]
         if last[3] is None: continue
         # Descent into the last point: at least DROP_FT over the whole segment, or NEAR_DROP_FT inside NEAR_KM when
-        # tracking resumed on final after a long gap. Measured over the whole segment, not only inside NEAR_KM: on a
-        # 3 degree glide path an aircraft 25 km out is only at about 2,200 ft and receivers often lose it near
+        # records resumed on final after a long gap. Measured over the whole segment, not only inside NEAR_KM: on a
+        # 3 degree glide path an aircraft 25 km out is only at about 2,200 ft and records often end near
         # 1,000 ft, so the old rule (a 1,500 ft drop inside NEAR_KM) missed 25 of 325 landings on 2026-12-07.
         top = max(p[3] for p in seg if p[3] is not None)
         near_first = next((p[3] for p in near if p[3] is not None), last[3])

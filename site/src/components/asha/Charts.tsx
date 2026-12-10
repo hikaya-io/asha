@@ -107,7 +107,7 @@ function ArrivalsChart({ a }: { a: Asha }) {
   if (ev.buf > 0) summary += ' The shaded band is your ' + ev.buf + ' minute early/late window.'
   if (anyLeftOut)
     summary +=
-      ' Where the tracker missed part of a day, that day is left out of the average at those times.'
+      ' Where part of a day is missing, that day is left out of the average at those times.'
 
   function readout(m: number, isDefault: boolean) {
     const s = Math.floor(m / PER)
@@ -144,8 +144,8 @@ function ArrivalsChart({ a }: { a: Asha }) {
           <Tip id="c1" about="this chart">
             Each bar is the number of passengers reaching immigration in 15 minutes, averaged over
             the last {nDays} days. The two dots above and below each bar are a quiet and a busy day
-            at that time (the 10th and 90th percentile of the days). When the tracker missed flights
-            on a day, that day is left out of the bar for those hours.
+            at that time (the 10th and 90th percentile of the days). When flights are missing on a
+            day, that day is left out of the bar for those hours.
           </Tip>
         </>
       }

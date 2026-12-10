@@ -330,7 +330,7 @@ export function FlightsTable({ a }: { a: Asha }) {
                         className={classes || undefined}
                       >
                         <td>{tm(r.min)}</td>
-                        <td>{r.cs ? flightNo(r.cs, data.airlines) : 'No callsign'}</td>
+                        <td>{r.cs ? flightNo(r.cs, data.airlines) : 'No flight number'}</td>
                         <td>
                           {f.origin ? f.origin + (f.country ? ', ' + f.country : '') : 'Unknown'}
                         </td>

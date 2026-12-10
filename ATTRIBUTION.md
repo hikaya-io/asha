@@ -6,14 +6,14 @@ This project uses two data sources. Both are open. The first one has conditions.
 
 - Source: https://github.com/adsblol/globe_history_2026 (and the other years). The same repos hold the daily releases the pipeline streams.
 - License: Open Database License (ODbL) 1.0, http://opendatacommons.org/licenses/odbl/1.0/. Stated in each repo's README ("This database is made available under the Open Database License"), in its `LICENSE-ODbL.txt` and `README.txt`, and on https://www.adsb.lol/docs/open-data/historical/ ("license: ODbL 1.0, use it freely, just keep it open").
-- Feeders waive their rights to the data they send, under CC0 (https://www.adsb.lol/docs/privacy-license/). That does not change the ODbL terms for the archive.
+- The people who contribute the data waive their rights to it, under CC0 (https://www.adsb.lol/docs/privacy-license/). That does not change the ODbL terms for the archive.
 - adsb.lol gives the data "as is", with no warranty of accuracy or completeness (https://www.adsb.lol/docs/privacy-license/).
 
 What the ODbL asks (section numbers from the license text):
 
 | Requirement | Applies to | How this project complies |
 |---|---|---|
-| 4.3 Notice: say that content came from the database and is under the ODbL, close to the thing people see. Suggested text: "Contains information from adsb.lol globe_history, which is made available here under the Open Database License (ODbL)." with links to the database and the license. | The dashboard, which is a Produced Work. | The site footer carries a short notice with both links on every page, and links to the "Data credits" section of `site/privacy.html`, which has the full notice for each source. |
+| 4.3 Notice: say that content came from the database and is under the ODbL, close to the thing people see. Suggested text: "Contains information from adsb.lol globe_history, which is made available here under the Open Database License (ODbL)." with links to the database and the license. | The dashboard, which is a Produced Work. | The site footer links to the "Data credits" section of the privacy page, which has the full notice and both links. The footer no longer repeats the notice. |
 | 4.2 Keep the license (or its URI) and notices with any published copy of the database, in the files or in a place users look. | `combined.csv`, `arrivals_clean.csv`, `data.js` and `legs/` on the `data` branch. | `data.js` starts with a comment naming the source and license URI. `update.sh` puts `DATA-LICENSE.txt` (from `pipeline/DATA-LICENSE.txt`) beside the CSV files. |
 | 4.4 Share alike: a published derived database stays under the ODbL (or a compatible license). | The same data files. Extracting the SGN arrivals into a new database counts as a derivative database (4.4 b). | The data files are offered under the ODbL. This is why the repo says so in the README and in `DATA-LICENSE.txt`. We treat all of them as covered, whether or not the SGN extract is a "substantial part". |
 | 4.6 Offer the derived database to recipients in machine-readable form, free over the internet. | Same. | `combined.csv` (every day) and `arrivals_clean.csv` are public on the `data` branch. The scripts that make them are in the repo, which also meets the "method of making the alterations" option. |
@@ -37,6 +37,6 @@ The ODbL covers the database, not the code. The pipeline scripts and the site ar
 
 ## Checklist before the repo goes public
 
-1. Site footer shows the ODbL notice with both links (4.3). Done 2026-12-09, with full credits in `site/privacy.html`.
+1. The ODbL notice with both links is on the privacy page's Data credits section, linked from the footer (4.3). The footer no longer carries the notice itself.
 2. Pick the code license and add a `LICENSE` file. Not done on purpose.
 3. After the first update run, check that the `data` branch holds `DATA-LICENSE.txt`.

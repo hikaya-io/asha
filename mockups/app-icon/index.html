@@ -129,7 +129,7 @@ h2 { font-size: 1.25rem; margin: 3rem 0 .25rem; font-weight: 700; }
       <use href="#plane" fill="var(--glyph)" stroke="var(--glyph)" stroke-width="3" stroke-linejoin="round"/>
     </g>
   </symbol>
-  <!-- 3b. The landing mark pings outward, like a radar return. -->
+  <!-- 3b. The landing mark pings outward. -->
   <symbol id="v2" viewBox="0 0 100 100">
     <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M16 22 C48 18 70 32 70 52"/>
     <circle cx="70" cy="68" r="7.5" fill="var(--glyph)"/>
@@ -224,7 +224,7 @@ h2 { font-size: 1.25rem; margin: 3rem 0 .25rem; font-weight: 700; }
   <div class="grid" id="grid"></div>
 
   <h2>Option 3 variations</h2>
-  <p class="lede">Same idea, six changes. The original is first. 3a and 3d bring in the flight or Disha's land. 3b, 3c and 3e add a radar ping, layers or a route. 3f is the same arc, bigger. Check each at 29 pt before you choose.</p>
+  <p class="lede">Same idea, six changes. The original is first. 3a and 3d bring in the flight or Disha's land. 3b, 3c and 3e add a ping, layers or a route. 3f is the same arc, bigger. Check each at 29 pt before you choose.</p>
   <div class="grid" id="vgrid"></div>
 
   <h2>Original and ping, round two</h2>
@@ -275,7 +275,7 @@ document.getElementById("homes").innerHTML = OPTIONS.filter(o => o.id !== "disha
 const VARIANTS = [
   { id: "v0", name: "3. Original", pick: true, desc: "Arc, landing mark and horizon line." },
   { id: "v1", name: "3a. Plane lands", desc: "The plane takes the place of the dot, nose down on the horizon." },
-  { id: "v2", name: "3b. Ping", desc: "The landing mark sends out rings, like a radar return. Echoes the ADS-B data." },
+  { id: "v2", name: "3b. Ping", desc: "The landing mark sends out rings." },
   { id: "v3", name: "3c. Layers", desc: "Three glide paths at 100, 50 and 28 percent, the same layering as Disha's ranges." },
   { id: "v4", name: "3d. On the land", desc: "The arc touches down on Disha's layered land. The closest sibling to Disha." },
   { id: "v5", name: "3e. Route", desc: "A ring for where the flight starts, a dashed path, a solid dot where it lands." },
@@ -295,7 +295,7 @@ const ROUND2 = [
   { id: "v0", name: "3. Original", pick: true, desc: "Arc, landing mark and horizon line." },
   { id: "v2", name: "3b. Ping", desc: "Two rings around the landing mark, no horizon line." },
   { id: "w1", name: "A. One ring", desc: "The original with a single ring on the dot. The smallest step from either." },
-  { id: "w2", name: "B. Ripples", desc: "The rings lie flat on the ground, so the ping reads as a landing, not a radar." },
+  { id: "w2", name: "B. Ripples", desc: "The rings lie flat on the ground, so the ping reads as a landing." },
   { id: "w3", name: "C. Flare", desc: "The path comes down and levels out along the ground, as a plane does on landing." },
   { id: "w4", name: "D. Runway dashes", desc: "The horizon line becomes a runway centerline, dashes shrinking away from the dot." },
   { id: "w5", name: "E. Ping on the line", desc: "3b's two rings, with the original's horizon line back." },

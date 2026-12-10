@@ -103,7 +103,7 @@
     "title": "SGN immigration: should you book fast track?",
     "description": "Enter your landing time at Ho Chi Minh City Tan Son Nhat (SGN) and see how crowded immigration is likely to be, and whether fast track is worth booking.",
     "lede": "Tan Son Nhat, Ho Chi Minh City. Enter your landing time to see the likely queue.",
-    "tracker_note": "Every arrival the tracker saw at SGN. Times are local. Seats are estimates by aircraft type.",
+    "data_note": "Every arrival at SGN in the data. Times are local. Seats are estimates by aircraft type.",
     "home_passport": "Vietnamese",
         "ordinary_days_note": "ordinary December days",
     "example_flight_prefix": "HVN"
@@ -147,36 +147,6 @@
     "fastTrack": {
       "priceNote": "About USD 20 to 50 per person, through resellers. Foreign passports only.",
       "howToBook": "A day ahead on Klook or Trip.com. For night landings, check it covers your hour."
-    },
-    "sources": [
-      {
-        "label": "adsb.lol daily global history archives",
-        "url": "https://github.com/adsblol/globe_history_2026"
-      },
-      {
-        "label": "Route and aircraft data: vradarserver standing-data",
-        "url": "https://github.com/vradarserver/standing-data"
-      },
-      {
-        "label": "SGGP: Tan Son Nhat expects 131,000 passengers a day over New Year 2026",
-        "url": "https://www.sggp.org.vn/san-bay-tan-son-nhat-du-kien-phuc-vu-131000-luot-hanh-khachngay-trong-dip-tet-duong-lich-2026-post831491.html"
-      },
-      {
-        "label": "VnExpress: SGN and HAN brace for record Tet 2026 crowds",
-        "url": "https://e.vnexpress.net/news/news/traffic/vietnam-s-two-busiest-airports-brace-for-record-tet-crowds-5040449.html"
-      },
-      {
-        "label": "VnExpress: pre-arrival declaration for foreign arrivals at Tan Son Nhat",
-        "url": "https://e.vnexpress.net/news/travel/vietnam-implements-pre-entry-declaration-for-foreign-arrivals-at-tan-son-nhat-airport-5063694.html"
-      },
-      {
-        "label": "VietnamNet: 20 automated immigration gates at Tan Son Nhat",
-        "url": "https://vietnamnet.vn/en/tan-son-nhat-airport-to-install-and-upgrade-20-automated-immigration-gates-2578299.html"
-      },
-      {
-        "label": "The Traveler: immigration queues spur a fast track boom",
-        "url": "https://www.thetraveler.org/hours-long-immigration-queues-at-ho-chi-minh-citys-tan-son-nhat-spur-fast-track-boom/"
-      }
-    ]
+    }
   }
 }

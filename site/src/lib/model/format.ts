@@ -33,6 +33,6 @@ export function confReason(note: unknown): string[] {
   if (/no type or route/.test(n)) out.push('charter operator, aircraft and route unknown')
   else if (/type unknown/.test(n)) out.push('aircraft unknown, seats guessed')
   if (/flight_no_heuristic|foreign_carrier/.test(n)) out.push('route not confirmed')
-  if (/coverage gap/.test(n)) out.push('near a gap in the tracker data')
+  if (/coverage gap/.test(n)) out.push('near a gap in the data')
   return out
 }

@@ -34,7 +34,7 @@ export function ResultCard({ a }: { a: Asha }) {
       ' min.',
   )
   if ('noData' in d && d.noData) {
-    lines.push('No tracker data for this time on any day, so these figures use all days.')
+    lines.push('No data for this time on any day, so these figures use all days.')
   }
   // The line that decided the verdict: book is decided at the max wait plus the margin, consider and skip at the max wait.
   lines.push(
@@ -138,7 +138,7 @@ export function FastTrackFacts({ a }: { a: Asha }) {
     '). ' +
     (gapMinutes
       ? nf(gapMinutes) +
-        ' minutes had no tracker data. Each day is left out where its data is missing' +
+        ' minutes had no data. Each day is left out where its data is missing' +
         (!ev.own && !('noData' in d && d.noData) && d.n < nDays
           ? ', so your time uses ' + d.n + ' of the ' + nDays + ' days'
           : '') +

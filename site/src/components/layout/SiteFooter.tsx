@@ -27,8 +27,6 @@ export function SiteFooter() {
           </p>
         ) : (
           <p>
-            Flight data from <a href="https://github.com/adsblol/globe_history">adsb.lol</a> under
-            the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> ·{' '}
             <Link href="/privacy/#credits">data credits</Link> ·{' '}
             <Link href="/privacy/">privacy</Link>
           </p>

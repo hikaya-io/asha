@@ -1083,9 +1083,6 @@ th.num {
   color: var(--muted);
 }
 
-#sources li {
-  margin-top: .375rem;
-}
 
 .site-footer {
   margin-top: 4rem;
