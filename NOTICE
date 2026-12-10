@@ -1,0 +1,21 @@
+asha
+Copyright 2026 Hikaya (https://hikaya.io)
+
+This product includes software developed by Hikaya. Keep this notice, and credit Hikaya,
+in any copy or derived work, as section 4 of the Apache License 2.0 requires.
+
+Branding. The Apache License does not cover the Hikaya and asha names, logos or visual
+identity (section 6). A copy or derived work must not use them, or present itself as
+made or endorsed by Hikaya, except to say truthfully where the code came from.
+
+Data. The Apache License covers the code and text only. The flight data files stay under
+their own open licenses:
+
+- airports/*/seed.csv, site/public/data/<airport>.json and the files the pipeline
+  publishes on the data branch (combined.csv, arrivals_clean.csv, legs/) are derived from
+  adsb.lol globe_history and made available under the Open Database License (ODbL) 1.0,
+  http://opendatacommons.org/licenses/odbl/1.0/ . Contains information from adsb.lol
+  globe_history.
+- Routes, airports and aircraft types come from vradarserver standing-data, under CC0 1.0.
+
+ATTRIBUTION.md says what each data license requires and how this project meets it.

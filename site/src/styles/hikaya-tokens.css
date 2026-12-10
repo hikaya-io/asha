@@ -1,0 +1,28 @@
+/*
+ * Excerpt of ~/Projects/design-system-tokens/tokens/tokens.css (commit f0c058a, 2026-12). Only the
+ * tokens whose values the legacy page already used are here, under their Hikaya names, with the
+ * same selectors as the origin (.dark from next-themes, and the system setting under :root:not(.light)).
+ * globals.css maps the legacy names onto them (--danger is --bad). Everything else in the origin
+ * differs from legacy/styles.css (page #fff vs #fafafa, accent #6633ff vs #7c3aed, and so on), so it
+ * is not imported until the page is restyled. Fonts, radii and the 44px target size also match in
+ * value but are not wired in: fonts load through next/font/local, and the legacy rules use
+ * literal rem values.
+ */
+:root {
+  --faint: #71717a;
+  --muted: #52525b;
+  --line-strong: #d4d4d8;
+  --bad: #be123c;
+}
+.dark {
+  --faint: #a1a1aa;
+  --muted: #a1a1aa;
+  --bad: #fda4af;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --faint: #a1a1aa;
+    --muted: #a1a1aa;
+    --bad: #fda4af;
+  }
+}

@@ -1,0 +1,38 @@
+# Netlify build for the static export in site/. Not deployed from here; connect the repo in Netlify to use it.
+# Data: the generated data files live on the `data` branch, which the build downloads from raw.githubusercontent.com.
+# That only works while hikaya-io/asha is a public repo; a private repo needs a different step (a token, or a copy of
+# the files in the build). The airport codes come from the folders in airports/. If the branch has no file for a code,
+# the build keeps the snapshot committed in site/public/data/.
+# Set NEXT_PUBLIC_SITE_URL in the Netlify site settings (the site's own address, no base path).
+[build]
+  base = "site"
+  publish = "out"
+  command = '''
+    for dir in ../airports/*/; do
+      code=$(basename "$dir")
+      [ -f "$dir/airport.json" ] || continue
+      if curl -fsSL "https://raw.githubusercontent.com/hikaya-io/asha/data/$code/data.json" -o "public/data/$code.json.tmp"; then
+        mv "public/data/$code.json.tmp" "public/data/$code.json"
+      else
+        rm -f "public/data/$code.json.tmp"
+        echo "No data file for $code on the data branch, keeping the snapshot"
+      fi
+    done
+    python3 ../pipeline/airports.py index public/data/airports.json public/data &&
+    yarn install --frozen-lockfile &&
+    yarn build
+    '''
+
+[build.environment]
+  NODE_VERSION = "22"
+  PYTHON_VERSION = "3.12"
+  NEXT_PUBLIC_BASE_PATH = ""
+
+# The old links, /?a=<code>, go to /<code>/. Netlify matches the query string only when it is named.
+# The site also redirects in the browser, so this only saves a round trip.
+[[redirects]]
+  from = "/"
+  to = "/:a/"
+  status = 301
+  force = true
+  query = {a = ":a"}

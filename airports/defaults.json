@@ -1,0 +1,19 @@
+{
+  "landing": {
+    "near_km": 25.0,
+    "end_km": 14.0,
+    "end_alt_ft": 2500,
+    "gap_s": 1200,
+    "drop_ft": 1000,
+    "near_drop_ft": 500,
+    "low_km": 20.0,
+    "low_alt_ft": 1200,
+    "touchdown_after_last_point_s": 180
+  },
+  "build": {
+    "window_days": 90,
+    "gap_min": 90,
+    "day_from_min": 360,
+    "day_to_min": 1440
+  }
+}
