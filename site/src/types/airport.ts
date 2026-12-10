@@ -1,6 +1,6 @@
 /**
  * The airport's settings, as pipeline/clean.py writes them into the data file (`ASHA_AIRPORT` in the legacy
- * `data/<code>.js`): `airports/<code>/airport.json` without the pipeline-only keys. See README.md, "Fields in airport.json".
+ * `data/<code>.js`): `airports/<code>/airport.json` without the pipeline-only keys. `pipeline/airports.py check` validates the fields.
  */
 
 /** A holiday peak: fixed (`from` and `to` as MM-DD, `to` may be earlier in the year than `from`) or lunar (around Tet). */
