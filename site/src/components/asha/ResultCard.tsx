@@ -98,9 +98,9 @@ export function ResultCard({ a }: { a: Asha }) {
       </div>
       {ev.capacityWarning && (
         <p className="verdict-why">
-          This depends on how fast immigration works, which hasn&apos;t been measured.{' '}
+          If immigration is{' '}
           {cfg.booths.secondsPerPassenger.slow - cfg.booths.secondsPerPassenger.mid} seconds slower
-          per passenger and {countClause(ev.count.slow, ev)}.
+          per passenger, {countClause(ev.count.slow, ev)}.
         </p>
       )}
       <ul className="why plain">

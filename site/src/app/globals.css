@@ -245,6 +245,72 @@ a:hover {
   margin-right: -.75rem;
 }
 
+/* Help menu: a round button fixed to the bottom-right corner; its list opens above it. */
+.help-menu {
+  position: fixed;
+  z-index: 40;
+  right: 1.5rem;
+  bottom: 1.5rem;
+}
+.help-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+  cursor: pointer;
+  transition: transform .15s;
+}
+.help-button:hover {
+  transform: scale(1.08);
+}
+.help-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-button {
+    transition: none;
+  }
+}
+.help-list {
+  position: absolute;
+  z-index: 60;
+  bottom: calc(100% + .5rem);
+  right: 0;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 3rem));
+  margin: 0;
+  padding: .25rem;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: .5rem;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .12);
+}
+.help-list a {
+  display: block;
+  padding: .625rem .75rem;
+  border-radius: .375rem;
+  color: var(--ink);
+  font-size: .875rem;
+  text-decoration: none;
+}
+.help-list a:hover,
+.help-list a:focus-visible {
+  background: var(--line);
+}
+.help-note {
+  padding: .5rem .75rem;
+  color: var(--faint);
+  font-size: .75rem;
+}
 /* Phones: the section links get their own row under the logo and scroll sideways if they must. */
 @media (max-width: 639px) {
   :root {

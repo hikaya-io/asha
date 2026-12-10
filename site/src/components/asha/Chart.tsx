@@ -179,7 +179,8 @@ export function Chart({
   heading: React.ReactNode
   keys: { cls: string; label: string }[]
   summaryId: string
-  summary: string
+  /** One paragraph, or one bullet per sentence. */
+  summary: string | string[]
   plot: ((w: number) => React.ReactNode) | null
   cursor?: ChartCursor
 }) {
@@ -278,9 +279,19 @@ export function Chart({
           />
         </p>
       )}
-      <p className="chart-summary" id={summaryId}>
-        <Rich text={summary} />
-      </p>
+      {Array.isArray(summary) ? (
+        <ul className="chart-summary why plain" id={summaryId}>
+          {summary.map((l, i) => (
+            <li key={i}>
+              <Rich text={l} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="chart-summary" id={summaryId}>
+          <Rich text={summary} />
+        </p>
+      )}
     </div>
   )
 }
