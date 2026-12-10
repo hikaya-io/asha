@@ -36,12 +36,8 @@ export function ResultCard({ a }: { a: Asha }) {
   if ('noData' in d && d.noData) {
     lines.push('No data for this time on any day, so these figures use all days.')
   }
-  // The line that decided the verdict: book is decided at the max wait plus the margin, consider and skip at the max wait.
-  lines.push(
-    ev.verdict === 'book'
-      ? countSentence(ev.countBook, ev, st.tol, fl, tm, st.tol + ev.margin)
-      : countSentence(ev.count.mid, ev, st.tol, fl, tm),
-  )
+  // The line that decided the verdict.
+  lines.push(countSentence(ev.count.mid, ev, st.tol, fl, tm))
   const over = overrunLine(ev.count.mid)
   if (over) lines.push(over)
   ;(['slow', 'fast'] as const).forEach((k) => {
@@ -100,10 +96,11 @@ export function ResultCard({ a }: { a: Asha }) {
           ))}
         </ol>
       </div>
-      {ev.byScenario && (
+      {ev.capacityWarning && (
         <p className="verdict-why">
-          Usually under your max wait ({countClause(ev.count.mid, ev)}), but if immigration handles
-          fewer passengers an hour than assumed, {countClause(ev.count.slow, ev)}.
+          This depends on how fast immigration works, which hasn&apos;t been measured.{' '}
+          {cfg.booths.secondsPerPassenger.slow - cfg.booths.secondsPerPassenger.mid} seconds slower
+          per passenger and {countClause(ev.count.slow, ev)}.
         </p>
       )}
       <ul className="why plain">

@@ -54,12 +54,8 @@ export function countSentence(
   tol: number,
   flightLabel: string,
   tm: TimeText,
-  thr?: number,
 ): string {
-  const t = thr || tol
-  // Over the max wait plus the margin (the book test, D12) names both, so the number on the card is the one that decided.
-  const over =
-    t === tol ? t + ' min' : t + ' min (your ' + tol + ' min max wait plus ' + ev.margin + ')'
+  const over = tol + ' min'
   const win =
     ev.buf > 0 ? 'between ' + tm(ev.t - ev.buf) + ' and ' + tm(ev.t + ev.buf) : 'at ' + tm(ev.t)
   if (!ev.own && ev.buf > 0) {

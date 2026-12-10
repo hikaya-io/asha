@@ -56,11 +56,12 @@ A 10 percent lower capacity (max 27 booths, or 83.3 s per passenger; both give t
 | D4 | Known flight: that flight's days only, at its own minute each day | Same-day delays stay together. A flight is not counted at a time it did not land. | Using the usual time on every day | R3 |
 | D5 | Below `minFlightDays` (10, confirmed) fall back to the unknown-flight estimate and say so | With fewer than about 10 landings X of N is too coarse. Landing-count cutoffs: see the table below. | Showing X of 3 | R3.4 |
 | D6 | **Superseded by D12.** Verdict from p with two cutoffs in `airport.json` (0.5 and 0.2). | Thresholds are data about the airport, not code. That part stands. The rule itself did not: a median of 31 min against a 30 min max gave p near 0.5 and the verdict book. | Fixed thresholds in `app.js` | R4, R9 |
-| D12 | The verdict uses a margin. Book: the share over `max wait + marginMin` is at least `bookShare`. Consider: the share over the max wait is at least `considerShare`, or D11. Skip otherwise. SGN: `bookShare` 0.5, `considerShare` 0.3, `marginMin` 10 (confirmed). The card shows the share that decided, and the typical overrun in minutes among the days that ran over. | The old rule counted how often, not how much, and had no margin, so a toss-up about a minute over the max wait read "book". With the margin, book needs a usual wait at least 10 min over the max wait (for a known flight or a window of 0, pBook ≥ 0.5 is the same as the median being above max wait + margin, apart from ties). 10 is a round number picked to be big enough to be worth paying for. It is not model error, which is not estimated here. Capacity uncertainty stays with D11. See the evidence below. | Margin 5 (still books 297 holiday minutes at max 30, many close calls); margin 15 (books nothing anywhere); considerShare 0.2 (about 80 more consider minutes at max 30, no change at 45 and 60); lowering `bookShare` to get more books (the missing books come from capacity, not from the cutoff, see Risks) | R4, R5, R9 |
+| D12 | **Superseded by D13.** The verdict uses a margin. Book: the share over `max wait + marginMin` is at least `bookShare`. Consider: the share over the max wait is at least `considerShare`, or D11. Skip otherwise. SGN: `bookShare` 0.5, `considerShare` 0.3, `marginMin` 10 (confirmed). The card shows the share that decided, and the typical overrun in minutes among the days that ran over. | The old rule counted how often, not how much, and had no margin, so a toss-up about a minute over the max wait read "book". With the margin, book needs a usual wait at least 10 min over the max wait (for a known flight or a window of 0, pBook ≥ 0.5 is the same as the median being above max wait + margin, apart from ties). 10 is a round number picked to be big enough to be worth paying for. It is not model error, which is not estimated here. Capacity uncertainty stays with D11. See the evidence below. | Margin 5 (still books 297 holiday minutes at max 30, many close calls); margin 15 (books nothing anywhere); considerShare 0.2 (about 80 more consider minutes at max 30, no change at 45 and 60); lowering `bookShare` to get more books (the missing books come from capacity, not from the cutoff, see Risks) | R4, R5, R9 |
+| D13 | (2026-12-10) One share, two cutoffs, no margin. Book when p (the share over the max wait) is at least `bookShare` 0.4; consider at `considerShare` 0.2 or more; skip below. The scenarios never change the verdict (D11 withdrawn). | Under D12 plus D11 the rule was lopsided: book needed the usual wait 10 min over the max wait, which no ordinary day reaches (the highest median is 39.5), while D11 turned unmeasured guesses into consider. At 40 percent, book already needs the wait over the max wait on most of the bad days, so the margin is no longer needed against near misses. Counts below. | Keeping the margin; book 0.5 and consider 0.25 (book at 30 only 40 of 288 times on an ordinary day); book 0.35 | R4, R5, R7.8, R9 |
 | D7 | The card shows the number the verdict uses. Unknown flight with a window: p as "about p% of the time over the last N days". Known flight or window 0: X of N, which equals p. | A different number on the card than the one deciding the verdict would mislead. With a window, p is an average of daily shares, so no day count equals it. | X as days with any minute over; X as days with a share of 50% or more | R4.1, R4.4 |
 | D8 | Masked minutes are skipped per day, not filled | Same rule as `valuesAt()`: missing data is left out, never filled | Filling from the mean | R2, R4 |
 | D9 | Wilson 95% interval only in the method notes, and only where the card shows X of N | It is the interval for a count of days. For an average of daily shares it does not apply, so the note says the share rests on N days. No bootstrap. | A bootstrap; an interval on the card; Wilson on p with N days | R7 |
-| D11 | The verdict is at least consider when the slow scenario's p is at least `bookShare`. It never makes book. The card says why under the verdict word. | The table below: at a 60 min max wait the mid-setting count never reaches 20%, so without it the page says skip all day, while at a 12% lower capacity more than half of days run over in 507 landing minutes. Capacity is the biggest unknown (D1), so skip should not hide it. | Leaving the verdict to the mid-setting p alone; letting the slow scenario make book | R4.6, R4.7, R5.3 |
+| D11 | **Withdrawn 2026-12-10.** Was: the verdict is at least consider when the slow scenario's p is at least `bookShare`. Now the verdict comes from the mid-setting shares alone (D12), and when the slow p reaches `bookShare` and the verdict is not book, the card warns that the answer depends on immigration speed and gives the slow count (R4.7). | The rule let an unmeasured assumption set the verdict: at max wait 45 it made 511 of the 716 consider minutes (table below), for example "consider" on a 28 min likely wait with 19% over 45 min. Capacity is still the biggest unknown (D1), so the card says so in words instead. | Keeping D11; letting the slow scenario make book | R4.6, R4.7, R5.3 |
 | D10 | Settings validation in `airports.py check` | Same place as the other airport checks | JS-side defaults | R9 |
 
 ### Cutoffs, evidence (D6, superseded by D12)
@@ -79,7 +80,22 @@ Minutes that change verdict, old to new: at 30, 867 (0.5) or 798 (0.4); at 45, 1
 
 Reading: the old rule's "worst day with slow officers" made "consider" cover most of the day. The count rule reaches "book" only at a 30 min max wait, and the two bookShare values differ only there. Andrew chose 0.5 and 0.2.
 
-### Margin rule, evidence (D12)
+### One-share rule, evidence (D13)
+
+Basis: the TypeScript model (`evaluate`) on the 43 days in `site/public/data/sgn.json`, landing times every 5 minutes (288), early/late window 30, unknown flight. Every cell is skip / consider / book.
+
+| Case | D12 with D11 withdrawn | D13: book 0.4, consider 0.2 | Book 0.5, consider 0.25 |
+|---|---|---|---|
+| Max 30, ordinary | 171 / 117 / 0 | 133 / 59 / 96 | 151 / 97 / 40 |
+| Max 45, ordinary | 288 / 0 / 0 | 247 / 41 / 0 | 280 / 8 / 0 |
+| Max 60, ordinary | 288 / 0 / 0 | 288 / 0 / 0 | 288 / 0 / 0 |
+| Max 30, holiday | 135 / 141 / 12 | 111 / 54 / 123 | 122 / 65 / 101 |
+| Max 45, holiday | 224 / 64 / 0 | 177 / 98 / 13 | 194 / 94 / 0 |
+| Max 60, holiday | 288 / 0 / 0 | 279 / 9 / 0 | 288 / 0 / 0 |
+
+On an ordinary day the share over 45 min never passes 28 percent at any landing time, so no cutoff gives book there. That comes from the assumed capacity (75 s a passenger), not the rule.
+
+### Margin rule, evidence (D12, superseded by D13)
 
 Basis: the page's own model code, run on the 43 days in `site/data/sgn.js` (a node script that loads part 1 of `app.js`; scratch only, `/tmp/asha-stab/run.js`). Buffer ±30, walk by the flight mix, all 1,440 landing minutes, bookShare 0.5. "Old" is the first count rule (book at p ≥ 0.5 with no margin, consider at p ≥ 0.2) with D11. Every cell is minutes of book / consider / skip. In the new rows book uses pBook; consider and D11 use the unmargined p and slow p.
 
@@ -109,7 +125,7 @@ Reading:
 - considerShare only matters at max 30. At 45 and 60, consider comes from D11.
 - Flip test: the minutes that change book to skip directly when the landing time moves ±5 min, or the max wait moves ±5 min, are 0 for every rule above, the old one included, on both the ordinary and the holiday model. The test passes for all rules, so it does not tell them apart. The counts above are the evidence, not the flips.
 
-### D11, evidence
+### D11, evidence (withdrawn rule, kept as history)
 
 Same basis as the cutoffs table (buffer ±30, walk by the flight mix, 1,440 landing minutes, bookShare 0.5, considerShare 0.2, no margin). D12 sets considerShare to 0.3 and adds the margin. D11 itself, its test (slow p ≥ bookShare) and the counts of skip raised to consider at 45 and 60 do not change (see the D12 tables). "Slow p" is p computed from `waits.low` (85 s).
 
@@ -174,7 +190,7 @@ usableAt(model, m)                         // day indexes with waitMasks[i][m] f
 distAt(model, m, speed)                    // { n, median, p10, p90 } over usableAt; all days when none usable, with n = 0 flagged
 countUnknown(model, speed, t, walk, buf, tol)   // { n, p, x, over } per R4.1; x is set only when buf is 0; over is the median overrun in min among the over (day, minute) pairs, null when none (R4.8)
 countKnown(model, speed, entry, tol, cfg)       // { x, n, p, over } per R4.2, entry from flightIndex()
-verdictFrom(pBook, p, pSlow, cfg)          // { verdict: 'book' | 'consider' | 'skip', byScenario: bool } from cfg.verdict (D12); pBook is p at max wait + marginMin; byScenario is true when D11 raised skip to consider
+verdictFrom(p, cfg)                        // 'book' | 'consider' | 'skip' from cfg.verdict (D13). evaluate() adds capacityWarning: verdict not book and slow p ≥ bookShare (R4.7)
 wilson(x, n)                               // { lo, hi }, z = 1.96
 evaluate(model, cfg, st)                   // returns { walk, hall, dist, count, scenarios: {slow, fast}, fallback, verdict, ... }
 ```
@@ -185,7 +201,7 @@ evaluate(model, cfg, st)                   // returns { walk, hall, dist, count,
 
 ### `site/app.js`, part 2
 
-- `renderCard`: median, range, N; the main line (R4.4); the scenario lines; the D11 line directly under the verdict word when `byScenario` is true (R4.7); the fallback line. Drops the `risk`, `worst` lines.
+- `renderCard`: median, range, N; the main line (R4.4); the scenario lines; the capacity warning directly under the verdict word when `capacityWarning` is true (R4.7); the fallback line. Drops the `risk`, `worst` lines.
 - `renderTiles`: the "wait" tile shows the median and "10th to 90th: a to b". The help text names days, not officers.
 - `chart2`: band from `p10Mid`/`p90Mid`, line from `p50Mid`; summary and readout per R6.
 - `renderHow`: the notes of R7. The old step "Give a recommendation" and the "fewer counters" wording are replaced by the count rule and the scenario note. The "Booths and officer speed are assumptions" note becomes the capacity note.
@@ -221,7 +237,7 @@ P2. For every unknown-flight window, 0 ≤ p ≤ 1 and N is at most the number o
 P3. For every callsign, N is at most its number of landings, and X ≤ N. Validates: R3.2, R4.2.
 P4. Removing the oldest k days from the data changes N by at most k and nothing else in the page's behavior. Validates: R10.1.
 P5. Scenario counts use the same days and minutes as the base count. Validates: R5.1.
-P6a. For every landing minute, the verdict with D11 differs from the verdict without it only by skip becoming consider, and then only where slow p ≥ bookShare. Validates: R4.6.
+P6a. For every landing minute, the verdict does not depend on the slow or fast counts, and the warning shows exactly where the verdict is not book and slow p ≥ bookShare. Validates: R4.6, R4.7.
 P6. Changing a callsign, an airport code or a date in the data does not change the code path taken. Validates: R2.6, R3.6.
 
 ## Testing strategy

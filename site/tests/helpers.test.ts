@@ -61,7 +61,14 @@ describe('helpers (golden)', () => {
   })
   it('verdictFrom', () => {
     for (const c of g.verdictFrom)
-      expect(verdictFrom(c.in[0], c.in[1], c.in[2], cfg), String(c.in)).toEqual(c.v)
+      // The golden inputs are [pBook, p, pSlow] from before D13; the verdict now reads p alone.
+      expect(verdictFrom(c.in[1], cfg), String(c.in)).toBe(
+        c.in[1] >= cfg.verdict.bookShare
+          ? 'book'
+          : c.in[1] >= cfg.verdict.considerShare
+            ? 'consider'
+            : 'skip',
+      )
   })
   it('wilson', () => {
     for (const c of g.wilson) expect(asGolden(wilson(c.x, c.n)), `${c.x}/${c.n}`).toEqual(c.v)

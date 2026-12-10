@@ -1,7 +1,7 @@
 # Wait statistics: requirements
 
 **Feature:** the wait estimate and the verdict come from the variation across real days.
-**Status:** Draft for review. Cutoffs (bookShare 0.5, considerShare 0.3, marginMin 10) and `minFlightDays` (10) confirmed by Andrew.
+**Status:** Draft for review. Cutoffs (bookShare 0.4, considerShare 0.2, no margin; D13, 2026-12-10) and `minFlightDays` (10) confirmed by Andrew.
 **Product:** asha (`site/app.js` part 1, `airports/<code>/airport.json`, `pipeline/airports.py`).
 **Note (2026-12-10):** `site/` is now a Next.js app. Read `site/app.js` part 1 as `site/src/lib/model/`, part 2 and `renderHow` as `site/src/components/asha/`, `site/data/<code>.js` as `site/public/data/<code>.json`, and `index.html?a=<code>` as `/<code>/`. `window.ASHA_MODEL` is set in `AshaApp.tsx`.
 **Priority legend:** P0 foundation, P1 MVP, P2 later.
@@ -50,8 +50,7 @@ Not yet specified: how the model behaves when an airport has no days at all (the
 - **Max wait**: the user's tolerance, one of `toleranceOptionsMin` (30, 45, 60; default 45).
 - **Window**: landing minutes `t - buf` to `t + buf`, with `buf` the early/late choice (0, 15, 30, 45; default 30).
 - **Over**: a wait strictly greater than the max wait.
-- **Margin**: `model.verdict.marginMin` (SGN 10), the number of minutes over the max wait that is big enough to be worth paying for. It is a round number chosen for that purpose. It is not an estimate of model error.
-- **p**: the share of time, or of days, over the max wait (R4). **pBook** is the same share with `max wait + margin` in place of the max wait. **pSlow** is p computed from `waits.low`.
+- **p**: the share of time, or of days, over the max wait (R4). **pSlow** is p computed from `waits.low`.
 - **Overrun**: how many minutes a wait is over the max wait. The typical overrun is the median of the overruns among the days (or minutes) that ran over.
 - **X of N**: N is the number of days used, X the number of those days with the wait over the max wait. It is shown only where X / N equals p: a known flight, or a window of 0.
 - **Known flight**: a callsign in `flightIndex()`.
@@ -98,20 +97,17 @@ As a passenger, I want "how often would I have waited too long" in days, so that
 1. Unknown flight: for each usable day, the day's score shall be the share of the landing minutes `L` in the window whose wait `waits.mid[day][hall(L)]` is over the max wait. Minutes masked on that day are left out of its share. A day with no unmasked minute in the window is not counted. p shall be the mean of the scores. N shall be the days counted. WHERE the window is 0, each score is 0 or 1, so X (the days with score 1) equals p times N.
 2. Known flight (R3.1 to 3.3): p = days over / days used. X is that numerator, N the denominator.
 3. The verdict shall be, in this order:
-   - **book** when pBook is at least `model.verdict.bookShare`;
+   - **book** when p is at least `model.verdict.bookShare`;
    - **consider** when p is at least `model.verdict.considerShare`;
-   - **skip** otherwise, subject to R4.6.
-   SGN: bookShare 0.5, considerShare 0.3, marginMin 10. The settings shall be read from `airport.json`, never from the code. Book therefore needs the usual wait to be at least the margin over the max wait. For a known flight or a window of 0, pBook of at least 0.5 is the same as the median wait being above `max wait + margin`, apart from ties exactly at that value. For a window wider than 0 it is a share of time, not a median of days.
+   - **skip** otherwise.
+   SGN: bookShare 0.4, considerShare 0.2 (decision D13). The settings shall be read from `airport.json`, never from the code. For a known flight or a window of 0, p of at least 0.4 means the wait ran over the max wait on at least 4 days in 10. For a window wider than 0 it is a share of time.
 4. The card shall show the number that decided the verdict, in one of two forms, and then the typical overrun (R4.8).
    - Unknown flight with a window wider than 0: "Landing between hh:mm and hh:mm, the wait ran over <T> min about <share>% of the time over the last N days." The share is rounded to a whole percent; a share above 0 and under 0.5% reads "under 1%".
    - Known flight, or a window of 0: "On X of the last N days, people landing at this time waited over <T> min." For a known flight "people landing at this time" reads "passengers on <flight number>".
-   T and the share depend on the verdict. WHEN the verdict is book, T is `max wait + margin` (the card says "your <max wait> min max wait plus <margin>") and the share is pBook. Otherwise T is the max wait and the share is p. For a verdict of consider by D11 the line of R4.7 gives both numbers.
+   T is the max wait and the share is p, whatever the verdict.
 5. The old `risk`, `worst`, `bandLow`, `bandHigh`, `avgLow`, `avgHigh` and `verdict(est, risk, worst, tol)` shall be removed once nothing uses them.
-6. WHEN the verdict from R4.3 is skip and the slow scenario's p (R5.1) is at least `model.verdict.bookShare`, the verdict shall be consider (decision D11). The slow scenario shall never make the verdict book, and this rule shall not change the median, the range, the chart band or any p shown.
-7. WHEN D11 is what makes the verdict consider, the card shall say why, in the line directly under the verdict word, using the form of the main line (R4.4) for both numbers:
-   - With a share: "Usually under your max wait (it ran over about <p>% of the time), but if immigration handles fewer passengers an hour than assumed, it ran over about <slow p>% of the time."
-   - With a count: "Usually under your max wait (it ran over on X of the last N days), but if immigration handles fewer passengers an hour than assumed, it ran over on X of the last N days."
-   The line shall not appear when the verdict is consider because of R4.3 alone.
+6. The scenarios (R5) shall not change the verdict. D11, which let the slow scenario raise skip to consider, is withdrawn (design.md).
+7. WHEN the verdict is not book and the slow scenario's p (R5.1) is at least `model.verdict.bookShare`, the card shall warn, in the line directly under the verdict word: "This depends on how fast immigration works, which hasn't been measured. <slow - mid> seconds slower per passenger and <the slow count in the form of R4.4>." For example: "10 seconds slower per passenger and it ran over about 71% of the time." The warning shall not change the verdict or any number shown.
 8. Below the line of R4.4 the card shall give the typical overrun when at least one day (or minute) ran over the max wait: "When it ran over, it was typically <n> min over your max wait." The overrun is `wait - max wait` at mid settings, over the same days and minutes as p (unknown flight: every unmasked (day, landing minute) pair in the window; known flight: the usable landing days). n is the median, rounded to a whole minute. The line shall not appear when nothing ran over, or when the share over the max wait (p) is under 1 percent, where one stray day would set the figure. Scenario lines (R5) do not show an overrun.
 
 ### R5 — Scenarios, labeled as assumptions (P1)
@@ -120,9 +116,9 @@ As a passenger, I want to see how much the answer depends on an assumption, kept
 
 1. The card shall show the count of R4 recomputed with `waits.low` (slow) and with `waits.high` (fast), over the same days and minutes.
 2. The label shall read: "if immigration handles fewer passengers an hour than assumed, or flights are fuller (an assumption, not data)" for the slow side, and "if immigration handles more passengers an hour than assumed, or flights are emptier (an assumption, not data)" for the fast side.
-3. The scenarios shall not change the median, the range or the chart band. The slow scenario shall change the verdict only by R4.6, from skip to consider, and the card shall say so (R4.7). The fast scenario shall not change the verdict.
+3. The scenarios shall not change the median, the range or the chart band. The scenarios shall not change the verdict (R4.6). The slow scenario can bring the warning of R4.7.
 4. The scenarios shall use the existing `secondsPerPassenger.slow` and `.fast`. There shall be no separate booths or load-factor scenario (decision D1 in `design.md`).
-5. Each scenario line shall use the form of R4.4 at the max wait (not at `max wait + margin`), with that scenario's p, or X of N where the main line shows X of N.
+5. Each scenario line shall use the form of R4.4 at the max wait, with that scenario's p, or X of N where the main line shows X of N.
 
 ### R6 — Wait chart band (P1)
 
@@ -138,8 +134,8 @@ As a passenger, I want to see how much the answer depends on an assumption, kept
 4. The notes shall list what moves the answer most: capacity (booths, seconds per passenger) and how full the flights are, with the same ratio (design D1).
 5. The notes shall not use the "fewer counters" wording or the "bad day with fewer counters" line.
 6. The notes shall give the first calibration step: timing a few waits in the peak hour (R8).
-7. The notes shall state how much capacity the slow scenario removes, computed from the settings: `1 - secondsPerPassenger.mid / secondsPerPassenger.slow` as a whole percent (12 percent for 75 and 85 s), so that "fewer passengers an hour" has a number. They shall also say that this scenario can raise a verdict from skip to consider and never to book (R4.6).
-8. The notes shall say plainly that "book" is rare under the current assumptions, and why: book needs the usual wait to be at least the margin over the max wait, and under the assumed capacity the model's highest median wait is 39.5 min on an ordinary day, so on an ordinary day the page never says book at a 45 or 60 min max wait, and at 30 min only on a holiday date (30 + 10 is above 39.5). The notes shall say that this rests on the capacity assumption, which has no measured peak wait behind it (R8), and that travel sources describe longer queues. The 39.5 min and the margin shall be computed from the model and settings, not typed into the text, and the text shall list the max waits (`toleranceOptionsMin`) for which `max wait + margin` is at or above that peak.
+7. The notes shall state how much capacity the slow scenario removes, computed from the settings: `1 - secondsPerPassenger.mid / secondsPerPassenger.slow` as a whole percent (12 percent for 75 and 85 s), so that "fewer passengers an hour" has a number. They shall also say that the scenarios do not change the verdict, and when the card warns (R4.7).
+8. The notes shall say when the page says book (p at least `bookShare`, as a percent computed from the settings), that this happens when the usual wait is close to the max wait or above it, and the model's highest median wait on an ordinary day (39.5 min under the assumed capacity, computed from the model), so that with a longer max wait book mostly appears on holiday dates. The notes shall say that this rests on the capacity assumption, which has no measured peak wait behind it (R8), and that travel sources describe longer queues.
 9. The notes' answer about the range and the "wait" tile's help text shall say, in one plain sentence: "The range is a prediction interval: the span in which a traveler's own day is likely to fall (the middle 80 percent of the N days, under the assumed capacity), and not an uncertainty about the average." N is computed: the days in the data in the notes, the usable days at the hall minute in the tile.
 10. The notes shall name the statistical methods behind every figure in plain words: one modeled wait curve per day; the median and the 10th to 90th percentile across usable days (linear interpolation), read as a prediction interval that assumes the next day is like the past ones, with days equally weighted and treated as independent; the share over the max wait (share of days, or the mean of daily shares of minutes); the Wilson 95 percent interval where the card gives a count of days; the median overrun; the mean and 10th and 90th percentiles of the passengers chart; and that the scenarios are reruns kept out of the range. There is no fitted model.
 
@@ -149,7 +145,7 @@ Recorded so the next step is clear. It is the first thing to revisit, before any
 
 ### R9 — Settings (P0)
 
-1. `airports/<code>/airport.json` shall hold `model.minFlightDays` (integer, at least 1; SGN 10) and `model.verdict` with `bookShare`, `considerShare` (numbers; 0 < `considerShare` < `bookShare` ≤ 1) and `marginMin` (number, greater than 0; SGN 10).
+1. `airports/<code>/airport.json` shall hold `model.minFlightDays` (integer, at least 1; SGN 10) and `model.verdict` with `bookShare`, `considerShare` (numbers; 0 < `considerShare` < `bookShare` ≤ 1); SGN 0.4 and 0.2).
 2. `python3 pipeline/airports.py check` shall fail with a message naming the field when any of them is missing or out of range.
 3. The README's `airport.json` field table shall document all of them.
 4. `model.verdict` and `model.minFlightDays` shall reach the page through the existing `public()` copy of `model` (no change to `clean.py`).
@@ -178,7 +174,7 @@ Recorded so the next step is clear. It is the first thing to revisit, before any
 1. Given no flight chosen and landing at 16:00 with max wait 45 and early/late 30, when the page loads, then the card shows the median and 10th to 90th percentile at 16:08+walk, "Landing between 15:30 and 16:30, the wait ran over 45 min about p% of the time over the last 43 days", a verdict word, and two scenario lines in the same form.
 2. Given a flight with 30 landings in the data, when it is chosen, then the figures use only those days, the card reads "On X of the last N days, passengers on <flight> waited over 45 min", and the early/late choice no longer changes them.
 3. Given a flight with 4 landings, when it is chosen, then the card says it has 4 landings, fewer than 10, and shows the estimate for its usual time.
-4. Given landing at a time where the mid-setting p is under 0.3 and the slow p is 0.5 or more, when the page loads, then the verdict reads "Worth considering" and the line under it gives both numbers (R4.7).
+4. Given landing at a time where the mid-setting p is under 0.3 and the slow p is 0.5 or more, when the page loads, then the verdict reads "Skip it" and the line under it warns that the answer depends on how fast immigration works, with the slow count (R4.7).
 5. Given the oldest 7 days are removed from the data file, when the page loads, then N falls by 7 and no console error appears.
-6. Given a landing time and max wait where pBook is at least 0.5 (at SGN: a holiday date, max wait 30, landing around 18:30), when the page loads, then the verdict reads "Book fast track", the main line names `max wait + 10` and the share over it, and the line below gives the typical overrun. Given the same max wait at a time where p is 0.5 or more but pBook is under 0.5, the verdict reads "Worth considering".
+6. Given a landing time and max wait where p is at least 0.4 (at SGN: max wait 30, landing around 18:30, on an ordinary or a holiday date), when the page loads, then the verdict reads "Book fast track", the main line gives the share over the max wait, and the line below gives the typical overrun. Given a time where p is at least 0.2 but under 0.4, the verdict reads "Worth considering".
 7. Given an ordinary date and a max wait of 45, when any landing time is chosen with no flight, then the verdict is never "Book fast track", and the method notes say why.

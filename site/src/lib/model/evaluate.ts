@@ -38,22 +38,18 @@ export function evaluate(model: Model, cfg: AirportModelConfig, st: EvalState): 
     cfg.taxiWalkMin.narrow + (cfg.taxiWalkMin.wide - cfg.taxiWalkMin.narrow) * wideShare,
   )
   const hall = hallMin(t, walk, cfg)
-  const margin = cfg.verdict.marginMin
   const count = {} as Record<Speed, Count>
   let dist
-  let countBook: Count
   if (own && kw) {
     dist = summarize(kw.values.mid)
     SPEEDS.forEach((k) => {
       count[k] = countKnown(kw, k, st.tol)
     })
-    countBook = countKnown(kw, 'mid', st.tol + margin)
   } else {
     dist = distAt(model, hall, 'mid')
     SPEEDS.forEach((k) => {
       count[k] = countUnknown(model, k, t, walk, buf, st.tol, cfg)
     })
-    countBook = countUnknown(model, 'mid', t, walk, buf, st.tol + margin, cfg)
   }
   const est = dist.median
   let higher = 0
@@ -71,7 +67,7 @@ export function evaluate(model: Model, cfg: AirportModelConfig, st: EvalState): 
     })
     counts.push(n)
   })
-  const vd = verdictFrom(countBook.p, count.mid.p, count.slow.p, cfg)
+  const verdict = verdictFrom(count.mid.p, cfg)
   return {
     t,
     buf,
@@ -87,10 +83,8 @@ export function evaluate(model: Model, cfg: AirportModelConfig, st: EvalState): 
     est,
     range: { lo: dist.p10, hi: dist.p90 },
     count,
-    countBook,
-    margin,
-    verdict: vd.verdict,
-    byScenario: vd.byScenario,
+    verdict,
+    capacityWarning: verdict !== 'book' && count.slow.p >= cfg.verdict.bookShare,
     before: hourBefore(model, hall, 60),
     share: higher / DAY,
     flightsInWindow: counts.length ? mean(counts) : null,

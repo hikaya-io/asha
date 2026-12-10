@@ -140,9 +140,8 @@
     "defaultBufferMin": 30,
     "minFlightDays": 10,
     "verdict": {
-      "bookShare": 0.5,
-      "considerShare": 0.3,
-      "marginMin": 10
+      "bookShare": 0.4,
+      "considerShare": 0.2
     },
     "fastTrack": {
       "priceNote": "About USD 20 to 50 per person, through resellers. Foreign passports only.",

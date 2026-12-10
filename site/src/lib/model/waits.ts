@@ -10,7 +10,7 @@ import type {
   Speed,
   SpeedKey,
   Summary,
-  VerdictResult,
+  Verdict,
 } from './types'
 
 /*
@@ -172,21 +172,14 @@ export function countKnown(kw: KnownWaits, speed: Speed, tol: number): Count {
 }
 
 /**
- * Book, consider or skip (specs/wait-stats, D12). pBook is the share of time (or days) over the max wait plus
- * verdict.marginMin, p the share over the max wait, pSlow the share over the max wait with the slow scenario. The slow
- * scenario can raise skip to consider (byScenario) and never makes book.
+ * Book, consider or skip (specs/wait-stats, D13). p is the share of time (or days) over the max wait, at the assumed
+ * capacity. The scenarios do not change the verdict.
  */
-export function verdictFrom(
-  pBook: number,
-  p: number,
-  pSlow: number,
-  cfg: Pick<AirportModelConfig, 'verdict'>,
-): VerdictResult {
+export function verdictFrom(p: number, cfg: Pick<AirportModelConfig, 'verdict'>): Verdict {
   const v = cfg.verdict
-  if (pBook >= v.bookShare) return { verdict: 'book', byScenario: false }
-  if (p >= v.considerShare) return { verdict: 'consider', byScenario: false }
-  if (pSlow >= v.bookShare) return { verdict: 'consider', byScenario: true }
-  return { verdict: 'skip', byScenario: false }
+  if (p >= v.bookShare) return 'book'
+  if (p >= v.considerShare) return 'consider'
+  return 'skip'
 }
 
 /** 95 percent Wilson score interval for x of n. */

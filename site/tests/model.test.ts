@@ -92,13 +92,31 @@ describe.each(['ordinary', 'holiday'])('buildModel (%s)', (kind) => {
   })
 })
 
+// The goldens predate D13 (specs/wait-stats/design.md): they hold the old verdict, with the slow scenario able to
+// raise skip to consider (byScenario) and book tested at the max wait plus a margin (countBook, margin). The
+// expected verdict is now recomputed from the golden share over the max wait; every other figure is unchanged.
+function expectedEv(ev: unknown): unknown {
+  const rest = { ...(ev as object) } as Record<string, unknown> & {
+    verdict: string
+    count: { mid: { p: number }; slow: { p: number } }
+  }
+  for (const k of ['byScenario', 'countBook', 'margin']) delete rest[k]
+  const v = cfg.verdict
+  const p = rest.count.mid.p
+  const verdict = p >= v.bookShare ? 'book' : p >= v.considerShare ? 'consider' : 'skip'
+  return {
+    ...rest,
+    verdict,
+    capacityWarning: verdict !== 'book' && rest.count.slow.p >= v.bookShare,
+  }
+}
 describe('evaluate grid', () => {
   it('has every golden case', () => {
     expect(golden.evaluateGrid).toHaveLength(168)
   })
   for (const [i, c] of (golden.evaluateGrid as GridCase[]).entries()) {
     it(`case ${i}: ${c.kind} at ${c.st.t}, tolerance ${c.st.tol}, buffer ${c.st.buf}`, () => {
-      expect(asGolden(evaluate(models[c.kind], cfg, c.st))).toEqual(c.ev)
+      expect(asGolden(evaluate(models[c.kind], cfg, c.st))).toEqual(expectedEv(c.ev))
     })
   }
 })
@@ -109,7 +127,7 @@ describe('flight evaluations', () => {
   })
   for (const [i, c] of (flightsGolden.flightEvals as GridCase[]).entries()) {
     it(`case ${i}: ${c.kind}, ${c.st.fl}, tolerance ${c.st.tol}, buffer ${c.st.buf}`, () => {
-      expect(asGolden(evaluate(models[c.kind], cfg, c.st))).toEqual(c.ev)
+      expect(asGolden(evaluate(models[c.kind], cfg, c.st))).toEqual(expectedEv(c.ev))
     })
   }
 })

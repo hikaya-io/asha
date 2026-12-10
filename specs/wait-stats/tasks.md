@@ -125,6 +125,15 @@ Added after the first build. Tasks 1 to 13 above were checked against the first 
   - Model to compare with (ordinary day, 43 days to 2026-12-08, highest median / 90th percentile in minutes by time of reaching immigration): 00–02 31/54, 02–04 32/40, 04–06 17/33, 06–08 23/41, 08–10 21/29, 10–12 26/38, 12–14 30/52, 14–16 36/62, 16–18 36/56, 18–20 40/61, 20–22 26/44, 22–24 35/61. Holiday peak at 18–20: 50/76.
   - Check: section 5 has a table with one row per report (date, time, passport, minutes, start and stop, link, quality) and the model's median and 90th percentile for the same 2-hour stretch; a closing line says whether reports at 18:00 to 22:00 run above the model's 90th percentile, and recommends keeping or changing capacity. Note the bias: people who waited long post more.
 
+### Phase 8 — Withdraw D11 (Andrew, 2026-12-10)
+- [x] 25. The slow scenario no longer raises skip to consider. The verdict comes from the mid-setting shares alone; where the slow p reaches `bookShare` and the verdict is not book, the card warns that the answer depends on immigration speed.
+  - Requirements: R4.3, R4.6, R4.7, R5.3, R7.7
+  - Files: `site/src/lib/model/waits.ts`, `evaluate.ts`, `types.ts`, `site/src/components/asha/ResultCard.tsx`, `Methodology.tsx`, `site/tests/model.test.ts`, `helpers.test.ts`
+  - Check: typecheck, lint and tests pass; the golden cases that had `byScenario` now expect skip with `capacityWarning`.
+- [x] 26. One-share verdict (D13): `bookShare` 0.4, `considerShare` 0.2, `marginMin` removed from `airport.json`, `site/public/data/sgn.json`, `airports.py check`, the model, the card and the method notes.
+  - Requirements: R4.3, R4.4, R7.8, R9.1
+  - Files: `airports/sgn/airport.json`, `site/public/data/sgn.json`, `pipeline/airports.py`, `README.md`, `site/src/types/airport.ts`, `site/src/lib/model/*`, `site/src/components/asha/ResultCard.tsx`, `text.ts`, `Methodology.tsx`, `site/tests/*.test.ts`
+  - Check: `python3 pipeline/airports.py check` passes; typecheck, lint, tests and build pass; the counts in the D13 table; the card and notes read right at 390 px.
 ### Checkpoint — all checks pass; report to Andrew.
 
 ## Notes

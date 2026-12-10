@@ -59,41 +59,27 @@ function holidayList(a: Asha): string {
     : 'This airport has no holiday peaks set.'
 }
 
-/** Why "book" is rare under the current capacity assumption (R7.8). The peak is the highest median wait of an ordinary day. */
+/** When the page says book, and why it is rare under the current capacity assumption (R7.8). */
 function bookNote(a: Asha): string {
   const { cfg } = a
-  const mg = cfg.verdict.marginMin
   const peak = Math.max(...a.modelFor('ordinary').p50Mid)
-  const never = (cfg.toleranceOptionsMin || []).filter((t) => t + mg >= peak)
   return (
-    'Only when the usual wait is at least ' +
-    mg +
-    ' minutes over your max wait. A closer call reads "worth considering". The model\'s longest median wait on an ordinary day is ' +
+    'When the wait ran over your max wait ' +
+    Math.round(cfg.verdict.bookShare * 100) +
+    " percent of the time or more. That happens when the usual wait is close to your max wait or above it. The model's longest median wait on an ordinary day is " +
     Math.round(peak * 10) / 10 +
-    ' minutes' +
-    (never.length
-      ? ', so a max wait of ' +
-        (never.length > 1
-          ? never.slice(0, -1).join(', ') + ' or ' + never[never.length - 1]
-          : never[0]) +
-        ' minutes cannot reach it.'
-      : '.') +
-    ' That follows from the capacity guess. No measured wait backs it up, and travel sources describe longer queues. If real waits are longer, fix the capacity assumption and leave the cutoff alone.'
+    ' minutes, so with a longer max wait the page mostly says book on holiday dates. That follows from the capacity guess. No measured wait backs it up, and travel sources describe longer queues. If real waits are longer, fix the capacity assumption and leave the cutoffs alone.'
   )
 }
 function sampleNote(a: Asha): string {
   const { ev } = a
-  const c = ev.verdict === 'book' ? ev.countBook : ev.count.mid
-  const thr =
-    ev.verdict === 'book' ? 'your max wait plus ' + ev.margin + ' minutes' : 'your max wait'
+  const c = ev.count.mid
   if (ev.own || ev.buf === 0) {
     const w = wilson(c.x ?? 0, c.n)
     return (
       'Only ' +
       dayText(c.n) +
-      ' count here. The wait ran over ' +
-      thr +
-      ' on ' +
+      ' count here. The wait ran over your max wait on ' +
       c.x +
       ' of them, so the true share could plausibly be ' +
       Math.round(w.lo * 100) +
@@ -105,9 +91,7 @@ function sampleNote(a: Asha): string {
   return (
     'The share is an average over ' +
     dayText(c.n) +
-    ", using each day's share of minutes over " +
-    thr +
-    '. Pick an early/late window of 0, or a flight number, to see a count of days with its interval.'
+    ", using each day's share of minutes over your max wait. Pick an early/late window of 0, or a flight number, to see a count of days with its interval."
   )
 }
 /** The "How the model works" block: the steps, then what to keep in mind. */
@@ -162,13 +146,11 @@ export function Methodology({ a }: { a: Asha }) {
       ' minutes for your seat in the plane. The likely wait is the median of those days and the range is their 10th to 90th percentile. Every day counts the same, whatever the weekday. If your flight landed on at least ' +
       cfg.minFlightDays +
       ' days, only those days count, at the time it landed each day. Otherwise the figures use your landing time.',
-    '**Give a recommendation.** The page counts how often the wait ran over your max wait. With an early/late window, that is the share of minutes in the window, averaged over the days. For a flight, or a window of 0, it is the share of days. It says to book fast track when the wait ran over your max wait by more than ' +
-      cfg.verdict.marginMin +
-      ' minutes on ' +
+    '**Give a recommendation.** The page counts how often the wait ran over your max wait. With an early/late window, that is the share of minutes in the window, averaged over the days. For a flight, or a window of 0, it is the share of days. It says to book fast track when the wait ran over your max wait on ' +
       Math.round(cfg.verdict.bookShare * 100) +
-      ' percent or more of the time or days. At ' +
+      ' percent or more of the time or days, to consider it from ' +
       Math.round(cfg.verdict.considerShare * 100) +
-      ' percent or more over your max wait it says to consider it, and below that it says skip. The card also gives the typical overrun on the days it ran over. If the slow scenario (immigration clearing fewer passengers an hour) would reach the book level, the page says to consider it and says why. The slow scenario can raise skip to consider but never to book.',
+      ' percent, and to skip it below that. The card also gives the typical overrun on the days it ran over. The scenarios do not change the recommendation. If the slow scenario (immigration clearing fewer passengers an hour) would reach the book level, the card warns that the answer depends on how fast immigration works.',
   ]
   const dataLine =
     'The page uses the last ' +
@@ -203,7 +185,11 @@ export function Methodology({ a }: { a: Asha }) {
       'Which statistics does it use?',
       'Simple statistics on the days themselves, with no fitted model. The queue is run once for each of the ' +
         dayText(n) +
-        ", which gives one wait curve per day. At the minute you reach immigration, the likely wait is the median of the days with data there, and the range is their 10th to 90th percentile, interpolated between neighboring days. As a prediction interval, it assumes the next day is like the past ones: every day counts the same, whatever the weekday or how recent, and days are treated as independent. The share over your max wait is the share of days over it, or with an early/late window the average of each day's share of minutes over it. Where the card gives a count of days, its uncertainty is a 95 percent Wilson interval. The typical overrun is the median of the overruns. The passengers chart shows the mean of each 15 minutes over the days, with dots at the 10th and 90th percentiles. The scenarios rerun the same queue at other officer speeds and are never mixed into the range.",
+        ", which gives one wait curve per day. At the minute you reach immigration, the likely wait is the median of the days with data there, and the range is their 10th to 90th percentile, interpolated between neighboring days. As a prediction interval, it assumes the next day is like the past ones: every day counts the same, whatever the weekday or how recent, and days are treated as independent. The share over your max wait is the share of days over it, or with an early/late window the average of each day's share of minutes over it. It is the only number the recommendation uses: book at " +
+        Math.round(cfg.verdict.bookShare * 100) +
+        ' percent or more, consider at ' +
+        Math.round(cfg.verdict.considerShare * 100) +
+        ' percent or more. Where the card gives a count of days, its uncertainty is a 95 percent Wilson interval. The typical overrun is the median of the overruns. The passengers chart shows the mean of each 15 minutes over the days, with dots at the 10th and 90th percentiles. The scenarios rerun the same queue at other officer speeds and are never mixed into the range or the recommendation.',
     ],
     [
       'What are the slow and fast scenarios?',
@@ -215,7 +201,7 @@ export function Methodology({ a }: { a: Asha }) {
         sec.fast +
         ' seconds (' +
         Math.round((sec.mid / sec.fast - 1) * 100) +
-        ' percent more). Fuller or emptier flights would have the same effect. They do not change the median, the range or the charts. The slow one can raise skip to worth considering but not to book.',
+        ' percent more). Fuller or emptier flights would have the same effect. They do not change the median, the range or the charts. They do not change the recommendation either. When the slow one would reach the book level, the card says so under the verdict.',
     ],
     ['When does it say book?', bookNote(a)],
     ['How sure is the share of days?', sampleNote(a)],
@@ -301,9 +287,9 @@ export function Methodology({ a }: { a: Asha }) {
           ))}
         </div>
         <p>
-          Data generated {data.generated.slice(0, 10)}. The method and code are in the{' '}
-          <a href="https://github.com/hikaya-io/asha">GitHub repo</a>. Data sources, licenses and
-          credits are on the <Link href="/privacy/#credits">privacy page</Link>.
+          The method and code are in the <a href="https://github.com/hikaya-io/asha">GitHub repo</a>
+          . Data sources, licenses and credits are on the{' '}
+          <Link href="/privacy/#credits">privacy page</Link>.
         </p>
       </div>
     </div>

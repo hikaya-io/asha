@@ -68,14 +68,13 @@ def check(a, code):
     n = m.get('minFlightDays')
     if not isinstance(n, int) or isinstance(n, bool) or n < 1: bad.append('model.minFlightDays must be a whole number, 1 or more')
     v = m.get('verdict')
-    if not isinstance(v, dict): bad.append('model.verdict must hold bookShare, considerShare and marginMin')
+    if not isinstance(v, dict): bad.append('model.verdict must hold bookShare and considerShare')
     else:
-        bs, cs, mg = v.get('bookShare'), v.get('considerShare'), v.get('marginMin')
+        bs, cs = v.get('bookShare'), v.get('considerShare')
         isnum = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
         if not isnum(bs): bad.append('model.verdict.bookShare must be a number')
         if not isnum(cs): bad.append('model.verdict.considerShare must be a number')
         if isnum(bs) and isnum(cs) and not (0 < cs < bs <= 1): bad.append('model.verdict needs 0 < considerShare < bookShare <= 1')
-        if not isnum(mg) or mg <= 0: bad.append('model.verdict.marginMin must be a number above 0')
     box = a['prefilter_box']
     lat0, lon0 = a['location']['lat'], a['location']['lon']
     for axis, (lo, hi) in (('lat', box['lat']), ('lon', box['lon'])):

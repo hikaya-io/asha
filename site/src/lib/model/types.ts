@@ -96,11 +96,6 @@ export interface KnownWaits {
 
 export type Verdict = 'book' | 'consider' | 'skip'
 
-export interface VerdictResult {
-  verdict: Verdict
-  byScenario: boolean
-}
-
 export interface MixResult {
   share: number
   flights: number
@@ -130,10 +125,9 @@ export interface Evaluation {
   est: number
   range: { lo: number; hi: number }
   count: Record<Speed, Count>
-  countBook: Count
-  margin: number
   verdict: Verdict
-  byScenario: boolean
+  /** The slow scenario reaches the book share while the verdict is not book: the answer hinges on capacity. */
+  capacityWarning: boolean
   before: number
   share: number
   flightsInWindow: number | null

@@ -32,7 +32,7 @@ export interface AirportModelConfig {
   toleranceOptionsMin: number[]
   defaultBufferMin: number
   minFlightDays: number
-  verdict: { bookShare: number; considerShare: number; marginMin: number }
+  verdict: { bookShare: number; considerShare: number }
   fastTrack: { priceNote: string; howToBook: string }
 }
 
