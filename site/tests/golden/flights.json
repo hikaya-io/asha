@@ -1,0 +1,3623 @@
+{
+ "meta": {
+  "knownFlights": [
+   "AAR735",
+   "HVN38",
+   "CDG8073"
+  ],
+  "unknownFlight": "ZZ999"
+ },
+ "flights": {
+  "total": 12920,
+  "byClass": {
+   "domestic": 6833,
+   "international": 5866,
+   "cargo": 174,
+   "other": 46,
+   "unresolved": 1
+  },
+  "firstRows": [
+   {
+    "day": "2026-10-27",
+    "min": 1,
+    "cs": "VJC161",
+    "origin": "HAN",
+    "country": "VN",
+    "type": "A333",
+    "wide": true,
+    "seats": 335,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-10-27",
+    "min": 4,
+    "cs": "CPA721",
+    "origin": "HKG",
+    "country": "HK",
+    "type": "A21N",
+    "wide": false,
+    "seats": 200,
+    "cls": "international",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-10-27",
+    "min": 7,
+    "cs": "CEB751",
+    "origin": "MNL",
+    "country": "PH",
+    "type": "A321",
+    "wide": false,
+    "seats": 200,
+    "cls": "international",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-10-27",
+    "min": 10,
+    "cs": "HVN1269",
+    "origin": "VII",
+    "country": "VN",
+    "type": "A321",
+    "wide": false,
+    "seats": 195,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-10-27",
+    "min": 12,
+    "cs": "VAG107",
+    "origin": "HAN",
+    "country": "VN",
+    "type": "A321",
+    "wide": false,
+    "seats": 200,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   }
+  ],
+  "lastRows": [
+   {
+    "day": "2026-12-08",
+    "min": 1424,
+    "cs": "VJC277",
+    "origin": "HPH",
+    "country": "VN",
+    "type": "A321",
+    "wide": false,
+    "seats": 230,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-12-08",
+    "min": 1427,
+    "cs": "VJC133",
+    "origin": "HAN",
+    "country": "VN",
+    "type": "A21N",
+    "wide": false,
+    "seats": 230,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-12-08",
+    "min": 1430,
+    "cs": "CEB751",
+    "origin": "MNL",
+    "country": "PH",
+    "type": "A21N",
+    "wide": false,
+    "seats": 200,
+    "cls": "international",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-12-08",
+    "min": 1434,
+    "cs": "HVN267",
+    "origin": "HAN",
+    "country": "VN",
+    "type": "A321",
+    "wide": false,
+    "seats": 195,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   },
+   {
+    "day": "2026-12-08",
+    "min": 1437,
+    "cs": "PIC6023",
+    "origin": "HAN",
+    "country": "VN",
+    "type": "A321",
+    "wide": false,
+    "seats": 200,
+    "cls": "domestic",
+    "conf": "high",
+    "note": ""
+   }
+  ],
+  "sha256": "5fdc3bc14942babff79619760d9b9254eb100fcb7a88e01f70058e9557cee660",
+  "index": {
+   "flights": 272,
+   "sha256": "9915c1705ec655eea4942ecc5c7c4101fd558de4909c117b586e94e61663c3ae",
+   "chosen": {
+    "AAR735": {
+     "no": "OZ735",
+     "origin": "ICN",
+     "type": "A21N",
+     "wide": false,
+     "landings": 43,
+     "usual": 1389,
+     "spread": 72
+    },
+    "HVN38": {
+     "no": "VN38",
+     "origin": "CPH",
+     "type": "B789",
+     "wide": true,
+     "landings": 15,
+     "usual": 239,
+     "spread": 118
+    },
+    "CDG8073": {
+     "no": "SC8073",
+     "origin": "TNA",
+     "type": "B738",
+     "wide": false,
+     "landings": 9,
+     "usual": 19,
+     "spread": 28
+    }
+   },
+   "unknown": "ZZ999"
+  }
+ },
+ "flightEvals": [
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 35.325556,
+     "p10": 14.469524,
+     "p90": 57.134278
+    },
+    "est": 35.325556,
+    "range": {
+     "lo": 14.469524,
+     "hi": 57.134278
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 28,
+      "p": 0.651163,
+      "over": 11.041667
+     },
+     "slow": {
+      "n": 43,
+      "x": 42,
+      "p": 0.976744,
+      "over": 61.041519
+     },
+     "fast": {
+      "n": 43,
+      "x": 7,
+      "p": 0.162791,
+      "over": 3.282426
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 14,
+     "p": 0.325581,
+     "over": 10.240972
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1461.414171,
+    "share": 0.021528,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 35.325556,
+     "p10": 14.469524,
+     "p90": 57.134278
+    },
+    "est": 35.325556,
+    "range": {
+     "lo": 14.469524,
+     "hi": 57.134278
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 28,
+      "p": 0.651163,
+      "over": 11.041667
+     },
+     "slow": {
+      "n": 43,
+      "x": 42,
+      "p": 0.976744,
+      "over": 61.041519
+     },
+     "fast": {
+      "n": 43,
+      "x": 7,
+      "p": 0.162791,
+      "over": 3.282426
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 14,
+     "p": 0.325581,
+     "over": 10.240972
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1461.414171,
+    "share": 0.021528,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 35.325556,
+     "p10": 14.469524,
+     "p90": 57.134278
+    },
+    "est": 35.325556,
+    "range": {
+     "lo": 14.469524,
+     "hi": 57.134278
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 9,
+      "p": 0.209302,
+      "over": 12.861111
+     },
+     "slow": {
+      "n": 43,
+      "x": 37,
+      "p": 0.860465,
+      "over": 53.793185
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 5,
+     "p": 0.116279,
+     "over": 10.415833
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1461.414171,
+    "share": 0.021528,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 35.325556,
+     "p10": 14.469524,
+     "p90": 57.134278
+    },
+    "est": 35.325556,
+    "range": {
+     "lo": 14.469524,
+     "hi": 57.134278
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 9,
+      "p": 0.209302,
+      "over": 12.861111
+     },
+     "slow": {
+      "n": 43,
+      "x": 37,
+      "p": 0.860465,
+      "over": 53.793185
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 5,
+     "p": 0.116279,
+     "over": 10.415833
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1461.414171,
+    "share": 0.021528,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 35.325556,
+     "p10": 14.469524,
+     "p90": 57.134278
+    },
+    "est": 35.325556,
+    "range": {
+     "lo": 14.469524,
+     "hi": 57.134278
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 4,
+      "p": 0.093023,
+      "over": 8.553194
+     },
+     "slow": {
+      "n": 43,
+      "x": 31,
+      "p": 0.72093,
+      "over": 40.852944
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 2,
+     "p": 0.046512,
+     "over": 3.637222
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1461.414171,
+    "share": 0.021528,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 35.325556,
+     "p10": 14.469524,
+     "p90": 57.134278
+    },
+    "est": 35.325556,
+    "range": {
+     "lo": 14.469524,
+     "hi": 57.134278
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 4,
+      "p": 0.093023,
+      "over": 8.553194
+     },
+     "slow": {
+      "n": 43,
+      "x": 31,
+      "p": 0.72093,
+      "over": 40.852944
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 2,
+     "p": 0.046512,
+     "over": 3.637222
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1461.414171,
+    "share": 0.021528,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 24.889444,
+     "p10": 13.988333,
+     "p90": 28.760924
+    },
+    "est": 24.889444,
+    "range": {
+     "lo": 13.988333,
+     "hi": 28.760924
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 4.505357
+     },
+     "slow": {
+      "n": 15,
+      "x": 2,
+      "p": 0.133333,
+      "over": 4.68463
+     },
+     "fast": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 4.477639
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 482.376124,
+    "share": 0.354167,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 24.889444,
+     "p10": 13.988333,
+     "p90": 28.760924
+    },
+    "est": 24.889444,
+    "range": {
+     "lo": 13.988333,
+     "hi": 28.760924
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 4.505357
+     },
+     "slow": {
+      "n": 15,
+      "x": 2,
+      "p": 0.133333,
+      "over": 4.68463
+     },
+     "fast": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 4.477639
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 482.376124,
+    "share": 0.354167,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 24.889444,
+     "p10": 13.988333,
+     "p90": 28.760924
+    },
+    "est": 24.889444,
+    "range": {
+     "lo": 13.988333,
+     "hi": 28.760924
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 482.376124,
+    "share": 0.354167,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 24.889444,
+     "p10": 13.988333,
+     "p90": 28.760924
+    },
+    "est": 24.889444,
+    "range": {
+     "lo": 13.988333,
+     "hi": 28.760924
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 482.376124,
+    "share": 0.354167,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 24.889444,
+     "p10": 13.988333,
+     "p90": 28.760924
+    },
+    "est": 24.889444,
+    "range": {
+     "lo": 13.988333,
+     "hi": 28.760924
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 482.376124,
+    "share": 0.354167,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 24.889444,
+     "p10": 13.988333,
+     "p90": 28.760924
+    },
+    "est": 24.889444,
+    "range": {
+     "lo": 13.988333,
+     "hi": 28.760924
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 482.376124,
+    "share": 0.354167,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 0,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 20.558974,
+     "p10": 10,
+     "p90": 46.756389,
+     "noData": false
+    },
+    "est": 20.558974,
+    "range": {
+     "lo": 10,
+     "hi": 46.756389
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.209302,
+      "x": 9,
+      "over": 17.248889,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.860465,
+      "x": 37,
+      "over": 55.653556,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0.046512,
+      "x": 2,
+      "over": 2.484454,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.162791,
+     "x": 7,
+     "over": 12.618889,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1098.527938,
+    "share": 0.470833,
+    "flightsInWindow": 0.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 15,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 20.558974,
+     "p10": 10,
+     "p90": 46.756389,
+     "noData": false
+    },
+    "est": 20.558974,
+    "range": {
+     "lo": 10,
+     "hi": 46.756389
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.236309,
+      "x": null,
+      "over": 14.875278,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.87847,
+      "x": null,
+      "over": 54.609407,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0.03826,
+      "x": null,
+      "over": 2.29513,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.152288,
+     "x": null,
+     "over": 12.927222,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1098.527938,
+    "share": 0.470833,
+    "flightsInWindow": 3.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 0,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 20.558974,
+     "p10": 10,
+     "p90": 46.756389,
+     "noData": false
+    },
+    "est": 20.558974,
+    "range": {
+     "lo": 10,
+     "hi": 46.756389
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.116279,
+      "x": 5,
+      "over": 10.333611,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.72093,
+      "x": 31,
+      "over": 44.937,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.069767,
+     "x": 3,
+     "over": 10.644722,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1098.527938,
+    "share": 0.470833,
+    "flightsInWindow": 0.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 15,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 20.558974,
+     "p10": 10,
+     "p90": 46.756389,
+     "noData": false
+    },
+    "est": 20.558974,
+    "range": {
+     "lo": 10,
+     "hi": 46.756389
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.115529,
+      "x": null,
+      "over": 10.569444,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.745686,
+      "x": null,
+      "over": 43.854898,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.063766,
+     "x": null,
+     "over": 11.420833,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1098.527938,
+    "share": 0.470833,
+    "flightsInWindow": 3.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 0,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 20.558974,
+     "p10": 10,
+     "p90": 46.756389,
+     "noData": false
+    },
+    "est": 20.558974,
+    "range": {
+     "lo": 10,
+     "hi": 46.756389
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.046512,
+      "x": 2,
+      "over": 14.397639,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.651163,
+      "x": 28,
+      "over": 32.781389,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.023256,
+     "x": 1,
+     "over": 13.150556,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1098.527938,
+    "share": 0.470833,
+    "flightsInWindow": 0.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 15,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 20.558974,
+     "p10": 10,
+     "p90": 46.756389,
+     "noData": false
+    },
+    "est": 20.558974,
+    "range": {
+     "lo": 10,
+     "hi": 46.756389
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.042011,
+      "x": null,
+      "over": 12.991667,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.631658,
+      "x": null,
+      "over": 35.859667,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.023256,
+     "x": null,
+     "over": 8.415556,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1098.527938,
+    "share": 0.470833,
+    "flightsInWindow": 3.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 0,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 27.861667,
+     "p10": 14.2485,
+     "p90": 56.072511,
+     "noData": false
+    },
+    "est": 27.861667,
+    "range": {
+     "lo": 14.2485,
+     "hi": 56.072511
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.378378,
+      "x": 14,
+      "over": 13.625167,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.891892,
+      "x": 33,
+      "over": 27.254989,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0.054054,
+      "x": 2,
+      "over": 1.672222,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.189189,
+     "x": 7,
+     "over": 18.284444,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1257.017354,
+    "share": 0.247917,
+    "flightsInWindow": 0.162162,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 15,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 27.861667,
+     "p10": 14.2485,
+     "p90": 56.072511,
+     "noData": false
+    },
+    "est": 27.861667,
+    "range": {
+     "lo": 14.2485,
+     "hi": 56.072511
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.429817,
+      "x": null,
+      "over": 9.296111,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.870096,
+      "x": null,
+      "over": 29.927046,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0.054926,
+      "x": null,
+      "over": 2.254685,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.210985,
+     "x": null,
+     "over": 16.730333,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1257.017354,
+    "share": 0.247917,
+    "flightsInWindow": 4,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 0,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 27.861667,
+     "p10": 14.2485,
+     "p90": 56.072511,
+     "noData": false
+    },
+    "est": 27.861667,
+    "range": {
+     "lo": 14.2485,
+     "hi": 56.072511
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.189189,
+      "x": 7,
+      "over": 13.284444,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.702703,
+      "x": 26,
+      "over": 19.632287,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.108108,
+     "x": 4,
+     "over": 8.485139,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1257.017354,
+    "share": 0.247917,
+    "flightsInWindow": 0.162162,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 15,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 27.861667,
+     "p10": 14.2485,
+     "p90": 56.072511,
+     "noData": false
+    },
+    "est": 27.861667,
+    "range": {
+     "lo": 14.2485,
+     "hi": 56.072511
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.196164,
+      "x": null,
+      "over": 12.612778,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.723627,
+      "x": null,
+      "over": 18.088324,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.114211,
+     "x": null,
+     "over": 9.014722,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1257.017354,
+    "share": 0.247917,
+    "flightsInWindow": 4,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 0,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 27.861667,
+     "p10": 14.2485,
+     "p90": 56.072511,
+     "noData": false
+    },
+    "est": 27.861667,
+    "range": {
+     "lo": 14.2485,
+     "hi": 56.072511
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.054054,
+      "x": 2,
+      "over": 8.583333,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.405405,
+      "x": 15,
+      "over": 10.260811,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0,
+     "x": 0,
+     "over": null,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 1257.017354,
+    "share": 0.247917,
+    "flightsInWindow": 0.162162,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "ordinary",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 15,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 27.861667,
+     "p10": 14.2485,
+     "p90": 56.072511,
+     "noData": false
+    },
+    "est": 27.861667,
+    "range": {
+     "lo": 14.2485,
+     "hi": 56.072511
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.071491,
+      "x": null,
+      "over": 8.418056,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.434176,
+      "x": null,
+      "over": 12.818917,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.007847,
+     "x": null,
+     "over": 0.494167,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 1257.017354,
+    "share": 0.247917,
+    "flightsInWindow": 4,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 41.319643,
+     "p10": 19.202857,
+     "p90": 71.380071
+    },
+    "est": 41.319643,
+    "range": {
+     "lo": 19.202857,
+     "hi": 71.380071
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 31,
+      "p": 0.72093,
+      "over": 18.54
+     },
+     "slow": {
+      "n": 43,
+      "x": 42,
+      "p": 0.976744,
+      "over": 84.653
+     },
+     "fast": {
+      "n": 43,
+      "x": 11,
+      "p": 0.255814,
+      "over": 3.7685
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 24,
+     "p": 0.55814,
+     "over": 11.734643
+    },
+    "margin": 10,
+    "verdict": "book",
+    "byScenario": false,
+    "before": 1764.390279,
+    "share": 0.04375,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 41.319643,
+     "p10": 19.202857,
+     "p90": 71.380071
+    },
+    "est": 41.319643,
+    "range": {
+     "lo": 19.202857,
+     "hi": 71.380071
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 31,
+      "p": 0.72093,
+      "over": 18.54
+     },
+     "slow": {
+      "n": 43,
+      "x": 42,
+      "p": 0.976744,
+      "over": 84.653
+     },
+     "fast": {
+      "n": 43,
+      "x": 11,
+      "p": 0.255814,
+      "over": 3.7685
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 24,
+     "p": 0.55814,
+     "over": 11.734643
+    },
+    "margin": 10,
+    "verdict": "book",
+    "byScenario": false,
+    "before": 1764.390279,
+    "share": 0.04375,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 41.319643,
+     "p10": 19.202857,
+     "p90": 71.380071
+    },
+    "est": 41.319643,
+    "range": {
+     "lo": 19.202857,
+     "hi": 71.380071
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 19,
+      "p": 0.44186,
+      "over": 11.484643
+     },
+     "slow": {
+      "n": 43,
+      "x": 41,
+      "p": 0.953488,
+      "over": 72.154786
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 10,
+     "p": 0.232558,
+     "over": 15.82625
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1764.390279,
+    "share": 0.04375,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 41.319643,
+     "p10": 19.202857,
+     "p90": 71.380071
+    },
+    "est": 41.319643,
+    "range": {
+     "lo": 19.202857,
+     "hi": 71.380071
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 19,
+      "p": 0.44186,
+      "over": 11.484643
+     },
+     "slow": {
+      "n": 43,
+      "x": 41,
+      "p": 0.953488,
+      "over": 72.154786
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 10,
+     "p": 0.232558,
+     "over": 15.82625
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1764.390279,
+    "share": 0.04375,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 41.319643,
+     "p10": 19.202857,
+     "p90": 71.380071
+    },
+    "est": 41.319643,
+    "range": {
+     "lo": 19.202857,
+     "hi": 71.380071
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 8,
+      "p": 0.186047,
+      "over": 12.39625
+     },
+     "slow": {
+      "n": 43,
+      "x": 37,
+      "p": 0.860465,
+      "over": 59.337714
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 5,
+     "p": 0.116279,
+     "over": 7.614643
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1764.390279,
+    "share": 0.04375,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "AAR735"
+   },
+   "ev": {
+    "t": 1389,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 43,
+    "usableLandings": 43,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.247219,
+     "flights": 195,
+     "wideFlights": 34
+    },
+    "hall": 1412,
+    "dist": {
+     "n": 43,
+     "median": 41.319643,
+     "p10": 19.202857,
+     "p90": 71.380071
+    },
+    "est": 41.319643,
+    "range": {
+     "lo": 19.202857,
+     "hi": 71.380071
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "x": 8,
+      "p": 0.186047,
+      "over": 12.39625
+     },
+     "slow": {
+      "n": 43,
+      "x": 37,
+      "p": 0.860465,
+      "over": 59.337714
+     },
+     "fast": {
+      "n": 43,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "x": 5,
+     "p": 0.116279,
+     "over": 7.614643
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1764.390279,
+    "share": 0.04375,
+    "flightsInWindow": 0.139535,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 25.997024,
+     "p10": 13.89211,
+     "p90": 28.450607
+    },
+    "est": 25.997024,
+    "range": {
+     "lo": 13.89211,
+     "hi": 28.450607
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 6.763281
+     },
+     "slow": {
+      "n": 15,
+      "x": 2,
+      "p": 0.133333,
+      "over": 4.949506
+     },
+     "fast": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 5.75125
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 582.38093,
+    "share": 0.436111,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 25.997024,
+     "p10": 13.89211,
+     "p90": 28.450607
+    },
+    "est": 25.997024,
+    "range": {
+     "lo": 13.89211,
+     "hi": 28.450607
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 6.763281
+     },
+     "slow": {
+      "n": 15,
+      "x": 2,
+      "p": 0.133333,
+      "over": 4.949506
+     },
+     "fast": {
+      "n": 15,
+      "x": 1,
+      "p": 0.066667,
+      "over": 5.75125
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 582.38093,
+    "share": 0.436111,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 25.997024,
+     "p10": 13.89211,
+     "p90": 28.450607
+    },
+    "est": 25.997024,
+    "range": {
+     "lo": 13.89211,
+     "hi": 28.450607
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 582.38093,
+    "share": 0.436111,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 25.997024,
+     "p10": 13.89211,
+     "p90": 28.450607
+    },
+    "est": 25.997024,
+    "range": {
+     "lo": 13.89211,
+     "hi": 28.450607
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 582.38093,
+    "share": 0.436111,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 25.997024,
+     "p10": 13.89211,
+     "p90": 28.450607
+    },
+    "est": 25.997024,
+    "range": {
+     "lo": 13.89211,
+     "hi": 28.450607
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 582.38093,
+    "share": 0.436111,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "HVN38"
+   },
+   "ev": {
+    "t": 239,
+    "buf": 0,
+    "own": true,
+    "flightKnown": true,
+    "landings": 15,
+    "usableLandings": 15,
+    "walk": 20,
+    "wideShare": 1,
+    "mix": {
+     "share": 0.392868,
+     "flights": 45,
+     "wideFlights": 13
+    },
+    "hall": 267,
+    "dist": {
+     "n": 15,
+     "median": 25.997024,
+     "p10": 13.89211,
+     "p90": 28.450607
+    },
+    "est": 25.997024,
+    "range": {
+     "lo": 13.89211,
+     "hi": 28.450607
+    },
+    "count": {
+     "mid": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "slow": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     },
+     "fast": {
+      "n": 15,
+      "x": 0,
+      "p": 0,
+      "over": null
+     }
+    },
+    "countBook": {
+     "n": 15,
+     "x": 0,
+     "p": 0,
+     "over": null
+    },
+    "margin": 10,
+    "verdict": "skip",
+    "byScenario": false,
+    "before": 582.38093,
+    "share": 0.436111,
+    "flightsInWindow": 0.023256,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 0,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 28.003214,
+     "p10": 12.057052,
+     "p90": 60.804286,
+     "noData": false
+    },
+    "est": 28.003214,
+    "range": {
+     "lo": 12.057052,
+     "hi": 60.804286
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.465116,
+      "x": 20,
+      "over": 10.293464,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.976744,
+      "x": 42,
+      "over": 73.987007,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0.046512,
+      "x": 2,
+      "over": 8.738964,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.232558,
+     "x": 10,
+     "over": 19.271607,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1326.271535,
+    "share": 0.406944,
+    "flightsInWindow": 0.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 15,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 28.003214,
+     "p10": 12.057052,
+     "p90": 60.804286,
+     "noData": false
+    },
+    "est": 28.003214,
+    "range": {
+     "lo": 12.057052,
+     "hi": 60.804286
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.461365,
+      "x": null,
+      "over": 11.922143,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.95949,
+      "x": null,
+      "over": 77.641429,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0.046512,
+      "x": null,
+      "over": 7.267643,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.247562,
+     "x": null,
+     "over": 16.150357,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1326.271535,
+    "share": 0.406944,
+    "flightsInWindow": 3.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 0,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 28.003214,
+     "p10": 12.057052,
+     "p90": 60.804286,
+     "noData": false
+    },
+    "est": 28.003214,
+    "range": {
+     "lo": 12.057052,
+     "hi": 60.804286
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.186047,
+      "x": 8,
+      "over": 21.002857,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.906977,
+      "x": 39,
+      "over": 64.236357,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.139535,
+     "x": 6,
+     "over": 17.174286,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1326.271535,
+    "share": 0.406944,
+    "flightsInWindow": 0.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 15,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 28.003214,
+     "p10": 12.057052,
+     "p90": 60.804286,
+     "noData": false
+    },
+    "est": 28.003214,
+    "range": {
+     "lo": 12.057052,
+     "hi": 60.804286
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.197299,
+      "x": null,
+      "over": 17.644643,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.897974,
+      "x": null,
+      "over": 64.236357,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.129032,
+     "x": null,
+     "over": 15.740714,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1326.271535,
+    "share": 0.406944,
+    "flightsInWindow": 3.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 0,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 28.003214,
+     "p10": 12.057052,
+     "p90": 60.804286,
+     "noData": false
+    },
+    "est": 28.003214,
+    "range": {
+     "lo": 12.057052,
+     "hi": 60.804286
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.116279,
+      "x": 5,
+      "over": 14.168929,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.767442,
+      "x": 33,
+      "over": 53.1495,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.093023,
+     "x": 4,
+     "over": 6.470893,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1326.271535,
+    "share": 0.406944,
+    "flightsInWindow": 0.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "CDG8073"
+   },
+   "ev": {
+    "t": 19,
+    "buf": 15,
+    "own": false,
+    "flightKnown": true,
+    "landings": 9,
+    "usableLandings": 9,
+    "walk": 15,
+    "wideShare": 0,
+    "mix": {
+     "share": 0.169669,
+     "flights": 139,
+     "wideFlights": 17
+    },
+    "hall": 42,
+    "dist": {
+     "n": 43,
+     "median": 28.003214,
+     "p10": 12.057052,
+     "p90": 60.804286,
+     "noData": false
+    },
+    "est": 28.003214,
+    "range": {
+     "lo": 12.057052,
+     "hi": 60.804286
+    },
+    "count": {
+     "mid": {
+      "n": 43,
+      "p": 0.114029,
+      "x": null,
+      "over": 14.843214,
+      "noData": false
+     },
+     "slow": {
+      "n": 43,
+      "p": 0.774194,
+      "x": null,
+      "over": 53.210821,
+      "noData": false
+     },
+     "fast": {
+      "n": 43,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 43,
+     "p": 0.076519,
+     "x": null,
+     "over": 7.627143,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1326.271535,
+    "share": 0.406944,
+    "flightsInWindow": 3.232558,
+    "daysCounted": 43
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 0,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 0,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 33.366071,
+     "p10": 17.796429,
+     "p90": 65.931971,
+     "noData": false
+    },
+    "est": 33.366071,
+    "range": {
+     "lo": 17.796429,
+     "hi": 65.931971
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.648649,
+      "x": 24,
+      "over": 10.460821,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.918919,
+      "x": 34,
+      "over": 36.46,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0.135135,
+      "x": 5,
+      "over": 2.368,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.324324,
+     "x": 12,
+     "over": 20.322143,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1517.618512,
+    "share": 0.265278,
+    "flightsInWindow": 0.162162,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 30,
+    "buf": 15,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 15,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 33.366071,
+     "p10": 17.796429,
+     "p90": 65.931971,
+     "noData": false
+    },
+    "est": 33.366071,
+    "range": {
+     "lo": 17.796429,
+     "hi": 65.931971
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.643418,
+      "x": null,
+      "over": 10.915536,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.916303,
+      "x": null,
+      "over": 38.452786,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0.141238,
+      "x": null,
+      "over": 4.768107,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.340017,
+     "x": null,
+     "over": 20.038929,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": false,
+    "before": 1517.618512,
+    "share": 0.265278,
+    "flightsInWindow": 4,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 0,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 0,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 33.366071,
+     "p10": 17.796429,
+     "p90": 65.931971,
+     "noData": false
+    },
+    "est": 33.366071,
+    "range": {
+     "lo": 17.796429,
+     "hi": 65.931971
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.189189,
+      "x": 7,
+      "over": 22.04,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.810811,
+      "x": 30,
+      "over": 29.524679,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.189189,
+     "x": 7,
+     "over": 12.04,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1517.618512,
+    "share": 0.265278,
+    "flightsInWindow": 0.162162,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 45,
+    "buf": 15,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 15,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 33.366071,
+     "p10": 17.796429,
+     "p90": 65.931971,
+     "noData": false
+    },
+    "est": 33.366071,
+    "range": {
+     "lo": 17.796429,
+     "hi": 65.931971
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.250218,
+      "x": null,
+      "over": 18.601786,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.812554,
+      "x": null,
+      "over": 27.70075,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.189189,
+     "x": null,
+     "over": 11.847857,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1517.618512,
+    "share": 0.265278,
+    "flightsInWindow": 4,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 0,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 0,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 33.366071,
+     "p10": 17.796429,
+     "p90": 65.931971,
+     "noData": false
+    },
+    "est": 33.366071,
+    "range": {
+     "lo": 17.796429,
+     "hi": 65.931971
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.189189,
+      "x": 7,
+      "over": 7.04,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.567568,
+      "x": 21,
+      "over": 18.141286,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": 0,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.054054,
+     "x": 2,
+     "over": 8.464286,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1517.618512,
+    "share": 0.265278,
+    "flightsInWindow": 0.162162,
+    "daysCounted": 37
+   }
+  },
+  {
+   "kind": "holiday",
+   "st": {
+    "t": 965,
+    "tol": 60,
+    "buf": 15,
+    "fl": "ZZ999"
+   },
+   "ev": {
+    "t": 965,
+    "buf": 15,
+    "own": false,
+    "flightKnown": false,
+    "landings": 0,
+    "usableLandings": 0,
+    "walk": 18,
+    "wideShare": 0.565594,
+    "mix": {
+     "share": 0.565594,
+     "flights": 148,
+     "wideFlights": 67
+    },
+    "hall": 991,
+    "dist": {
+     "n": 37,
+     "median": 33.366071,
+     "p10": 17.796429,
+     "p90": 65.931971,
+     "noData": false
+    },
+    "est": 33.366071,
+    "range": {
+     "lo": 17.796429,
+     "hi": 65.931971
+    },
+    "count": {
+     "mid": {
+      "n": 37,
+      "p": 0.170881,
+      "x": null,
+      "over": 7.830536,
+      "noData": false
+     },
+     "slow": {
+      "n": 37,
+      "p": 0.598082,
+      "x": null,
+      "over": 18.168893,
+      "noData": false
+     },
+     "fast": {
+      "n": 37,
+      "p": 0,
+      "x": null,
+      "over": null,
+      "noData": false
+     }
+    },
+    "countBook": {
+     "n": 37,
+     "p": 0.068003,
+     "x": null,
+     "over": 8.670357,
+     "noData": false
+    },
+    "margin": 10,
+    "verdict": "consider",
+    "byScenario": true,
+    "before": 1517.618512,
+    "share": 0.265278,
+    "flightsInWindow": 4,
+    "daysCounted": 37
+   }
+  }
+ ]
+}

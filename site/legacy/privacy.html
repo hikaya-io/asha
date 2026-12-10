@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy | Airport immigration</title>
+  <meta name="description" content="Privacy and data credits for the airport immigration fast-track check.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("asha-theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { /* storage blocked: follow the system */ }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="asha-icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header glass-bar">
+    <div class="wrap header-row">
+      <a href="index.html" class="logo-link" aria-label="asha"><img src="asha-icon.svg" alt="" class="logo" width="32" height="32"><span class="logo-name">asha</span></a>
+      <nav aria-label="Site" class="nav">
+        <ul>
+          <li><a href="index.html">check</a></li>
+          <li><a href="privacy.html" aria-current="true">privacy</a></li>
+        </ul>
+      </nav>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch theme">&nbsp;</button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap prose">
+    <h1>Privacy</h1>
+    <p>This site is published by Hikaya. It sets no cookies, runs no analytics, loads no ads and has no accounts or forms. Your landing time and other inputs stay in your browser: they are kept in the page address after the # sign, which browsers do not send to the server. Your browser also remembers your theme and time format on this device.</p>
+    <p>The site is hosted on GitHub Pages. GitHub receives your IP address and browser details to serve the pages, under its own privacy policy.</p>
+
+    <h2 id="credits" class="h-medium">Data credits</h2>
+    <p>The flight counts, routes and map on this site use these sources.</p>
+    <ul class="credits">
+      <li><a href="https://github.com/adsblol/globe_history">adsb.lol globe_history</a>, licensed <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Contains information from adsb.lol globe_history, which is made available under the Open Database License (ODbL).</li>
+      <li><a href="https://github.com/vradarserver/standing-data">vradarserver standing-data</a>, licensed <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</li>
+      <li><a href="https://www.naturalearthdata.com/">Natural Earth</a> land outlines, public domain.</li>
+      <li>Fonts: DM Sans and Geist Mono, under the SIL Open Font License.</li>
+    </ul>
+    <p>The arrivals table built from adsb.lol data is shared under the same license. It is the CSV download under Methodology on the check page.</p>
+
+    <h2 class="h-medium">Everything else</h2>
+    <p>Hikaya's full privacy policy, including who is responsible for your data, your rights and how to contact us, is at <a href="https://hikaya.io/privacy/">hikaya.io/privacy</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p><span class="made-by">Made by <a href="https://hikaya.io" aria-label="Hikaya"><img src="hikaya-logo.svg" alt="Hikaya" width="60" height="20"></a></span></p>
+      <p><a href="index.html">Back to the check</a></p>
+    </div>
+  </footer>
+
+  <script src="theme.js"></script>
+</body>
+</html>

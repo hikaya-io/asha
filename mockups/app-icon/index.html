@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asha app icon options</title>
+<style>
+/* Hikaya design system: zinc neutrals, violet accent, DM Sans. The icon tile is Disha's violet (#6d28d9). */
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url("../../site/fonts/DMSans-Regular.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url("../../site/fonts/DMSans-Medium.ttf") format("truetype"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-display: swap; src: url("../../site/fonts/DMSans-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: swap; src: url("../../site/fonts/GeistMono-latin.woff2") format("woff2"); }
+
+:root {
+  --bg: #fafafa; --surface: #f4f4f5; --ink: #18181b; --muted: #52525b; --line: #e4e4e7; --accent-text: #6d28d9;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #18181b; --surface: #222225; --ink: #fafafa; --muted: #a1a1aa; --line: #2e2e33; --accent-text: #c4b5fd; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.55 var(--font-body); }
+.wrap { max-width: 72rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+@media (min-width: 640px) { .wrap { padding-inline: 1.5rem; } }
+h1 { font-size: 1.75rem; line-height: 2.25rem; margin: 0 0 .5rem; font-weight: 700; }
+h2 { font-size: 1.25rem; margin: 3rem 0 .25rem; font-weight: 700; }
+.lede { color: var(--muted); max-width: 44rem; margin: 0 0 1rem; }
+.label { font: 500 .75rem/1rem var(--font-mono); text-transform: lowercase; color: var(--muted); }
+.recommend { border: 1px solid var(--line); background: var(--surface); border-radius: .75rem; padding: 1rem 1.25rem; max-width: 44rem; margin-top: 1.5rem; }
+.recommend p { margin: 0; }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-top: 1.5rem; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: .75rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.card.pick { border-color: var(--accent-text); }
+.card h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+.card p { margin: .25rem 0 0; color: var(--muted); font-size: .9375rem; }
+.tag { font: 500 .75rem/1rem var(--font-mono); color: var(--accent-text); margin-left: .5rem; }
+
+.icon { display: block; border-radius: 22.37%; overflow: hidden; flex: none; box-shadow: 0 0 0 1px rgb(128 128 128 / .35); }
+.icon svg { display: block; width: 100%; height: 100%; }
+.light { --tile: #6d28d9; --glyph: #fff; }
+.dark { --tile: #0b0b0d; --glyph: #a78bfa; }
+
+.row { display: flex; align-items: flex-end; gap: 1.25rem; flex-wrap: wrap; }
+.row figure { margin: 0; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.sizes { display: flex; align-items: flex-end; gap: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+
+.home { background: linear-gradient(160deg, #c4b5fd, #818cf8 50%, #38bdf8); border-radius: 1.5rem; padding: 1.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem 0; max-width: 24rem; }
+.home figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .375rem; }
+.home figcaption { font: 500 .6875rem/1 var(--font-body); color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
+.ph { background: rgb(255 255 255 / .35); border-radius: 22.37%; }
+.homes { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Plane, nose up, in a 100 box. Rounded by a stroke the same color as the fill. -->
+    <path id="plane" d="M50 8 C53 8 55 12 55 18 L55 38 L90 58 L90 66 L55 56 L55 78 L66 86 L66 92 L50 88 L34 92 L34 86 L45 78 L45 56 L10 66 L10 58 L45 38 L45 18 C45 12 47 8 50 8 Z"/>
+  </defs>
+
+  <!-- Reference: Disha, rebuilt from disha-ios AppIcon.icon (far range 28%, near range 50%, trail D). -->
+  <symbol id="disha" viewBox="0 0 100 100">
+    <g transform="translate(0 14)" fill="var(--glyph)">
+      <path opacity=".28" d="M0 84 L18 70 L36 80 L58 64 L78 78 L100 70 V100 H0 Z"/>
+      <path opacity=".5" d="M0 70 L22 48 L34 58 L52 36 L72 56 L84 46 L100 60 V100 H0 Z"/>
+    </g>
+    <g transform="translate(50 50) scale(0.66) translate(-52 -50)">
+      <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" d="M22 18 H48 L82 50 L48 82 H22 Z"/>
+    </g>
+  </symbol>
+
+  <!-- 1. Approach: Disha's layered land, with a plane coming down a dotted glide path. -->
+  <symbol id="o1" viewBox="0 0 100 100">
+    <path fill="var(--glyph)" opacity=".28" d="M0 80 L18 66 L36 76 L58 60 L78 74 L100 66 V100 H0 Z"/>
+    <path fill="var(--glyph)" opacity=".5" d="M0 92 L20 80 L38 88 L60 74 L80 86 L100 78 V100 H0 Z"/>
+    <path fill="none" stroke="var(--glyph)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 9.5" d="M12 22 C30 18 46 24 57 38"/>
+    <g transform="translate(66 50) rotate(145) scale(0.4) translate(-50 -50)">
+      <use href="#plane" fill="var(--glyph)" stroke="var(--glyph)" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+
+  <!-- 2. Runway A: the letter A drawn as a runway in perspective, with a dashed centerline. -->
+  <symbol id="o2" viewBox="0 0 100 100">
+    <g fill="none" stroke="var(--glyph)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M26 84 L50 18 L74 84"/>
+    </g>
+    <g fill="var(--glyph)">
+      <rect x="48.8" y="34" width="2.4" height="5" rx="1.2"/>
+      <rect x="48.2" y="46" width="3.6" height="8" rx="1.8"/>
+      <rect x="47.5" y="62" width="5" height="12" rx="2.5"/>
+    </g>
+  </symbol>
+
+  <!-- 3. Arc and dot: a glide path that ends on a landing mark. Reads at any size. -->
+  <symbol id="o3" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M20 24 C52 20 74 38 74 62"/>
+    <path fill="none" stroke="var(--glyph)" opacity=".4" stroke-width="5" stroke-linecap="round" d="M16 80 H84"/>
+    <circle cx="74" cy="80" r="8.5" fill="var(--glyph)"/>
+  </symbol>
+
+  <!-- 4. Descent: one large plane nosing down toward a single band of land. -->
+  <symbol id="o4" viewBox="0 0 100 100">
+    <path fill="var(--glyph)" opacity=".28" d="M0 84 L18 72 L36 80 L58 66 L78 78 L100 70 V100 H0 Z"/>
+    <g transform="translate(50 46) rotate(135) scale(0.74) translate(-50 -50)">
+      <use href="#plane" fill="var(--glyph)" stroke="var(--glyph)" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+
+  <!-- 5. Heavy A: a chunky geometric A, the way Disha's option B drew its D. The counter is a wing. -->
+  <symbol id="o5" viewBox="0 0 100 100">
+    <path fill="var(--glyph)" fill-rule="evenodd" stroke="var(--glyph)" stroke-width="5" stroke-linejoin="round"
+      d="M39 17 H61 L93 85 H72 L66.5 72 H33.5 L28 85 H7 Z M42 55 H58 L50 36 Z"/>
+  </symbol>
+  <!-- Option 3 variations -->
+  <symbol id="v0" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M20 24 C52 20 74 38 74 62"/>
+    <path fill="none" stroke="var(--glyph)" opacity=".4" stroke-width="5" stroke-linecap="round" d="M16 80 H84"/>
+    <circle cx="74" cy="80" r="8.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- 3a. The plane is the landing mark. -->
+  <symbol id="v1" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="12" stroke-linecap="round" d="M14 20 C40 16 70 20 70 33"/>
+    <g transform="translate(70 70) rotate(175) scale(0.6) translate(-50 -50)">
+      <use href="#plane" fill="var(--glyph)" stroke="var(--glyph)" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+  <!-- 3b. The landing mark pings outward. -->
+  <symbol id="v2" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M16 22 C48 18 70 32 70 52"/>
+    <circle cx="70" cy="68" r="7.5" fill="var(--glyph)"/>
+    <circle cx="70" cy="68" r="15" fill="none" stroke="var(--glyph)" opacity=".5" stroke-width="3.5"/>
+    <circle cx="70" cy="68" r="23" fill="none" stroke="var(--glyph)" opacity=".25" stroke-width="3.5"/>
+  </symbol>
+  <!-- 3c. Three glide paths in Disha's layered opacities (100%, 50%, 28%). -->
+  <symbol id="v3" viewBox="0 0 100 100">
+    <g fill="none" stroke="var(--glyph)" stroke-width="11" stroke-linecap="round">
+      <path opacity=".28" transform="translate(-22 16)" d="M26 20 C56 18 78 36 78 62"/>
+      <path opacity=".5" transform="translate(-11 8)" d="M26 20 C56 18 78 36 78 62"/>
+      <path d="M26 20 C56 18 78 36 78 62"/>
+    </g>
+    <circle cx="78" cy="77" r="7.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- 3d. The arc lands on Disha's layered land. -->
+  <symbol id="v4" viewBox="0 0 100 100">
+    <path fill="var(--glyph)" opacity=".28" d="M0 80 L18 66 L36 76 L58 60 L78 74 L100 66 V100 H0 Z"/>
+    <path fill="var(--glyph)" opacity=".5" d="M0 92 L20 80 L38 88 L60 74 L80 86 L100 78 V100 H0 Z"/>
+    <path fill="none" stroke="var(--glyph)" stroke-width="12" stroke-linecap="round" d="M16 20 C46 16 72 28 72 48"/>
+    <circle cx="72" cy="62" r="7.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- 3e. A route: a ring where the flight starts, a dashed path, a solid landing mark. -->
+  <symbol id="v5" viewBox="0 0 100 100">
+    <circle cx="18" cy="24" r="6.5" fill="none" stroke="var(--glyph)" stroke-width="4.5"/>
+    <path fill="none" stroke="var(--glyph)" stroke-width="8" stroke-linecap="round" stroke-dasharray="10 12" d="M28 22 C54 20 74 34 74 56"/>
+    <circle cx="74" cy="74" r="9.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- 3f. A bigger arc that comes in from off the edge of the icon. -->
+  <symbol id="v6" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="19" stroke-linecap="round" d="M-14 24 C40 4 80 24 78 50"/>
+    <circle cx="78" cy="79" r="10.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- Round 2: the original and the ping, combined and pushed. -->
+  <!-- A. Original with one ring. -->
+  <symbol id="w1" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M20 22 C52 18 74 36 74 60"/>
+    <path fill="none" stroke="var(--glyph)" opacity=".4" stroke-width="5" stroke-linecap="round" d="M14 80 H86"/>
+    <circle cx="74" cy="80" r="7.5" fill="var(--glyph)"/>
+    <circle cx="74" cy="80" r="15" fill="none" stroke="var(--glyph)" opacity=".6" stroke-width="3.5"/>
+  </symbol>
+  <!-- B. Ripples flattened onto the ground. -->
+  <symbol id="w2" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M16 20 C48 16 72 32 72 56"/>
+    <ellipse cx="72" cy="76" rx="13" ry="5.5" fill="none" stroke="var(--glyph)" opacity=".55" stroke-width="3.5"/>
+    <ellipse cx="72" cy="76" rx="23" ry="10" fill="none" stroke="var(--glyph)" opacity=".28" stroke-width="3.5"/>
+    <circle cx="72" cy="73" r="7.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- C. Flare: the path comes down, then levels out along the ground. -->
+  <symbol id="w3" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="12" stroke-linecap="round" d="M16 18 C46 16 44 74 66 74"/>
+    <circle cx="82" cy="74" r="8" fill="var(--glyph)"/>
+  </symbol>
+  <!-- D. The horizon line is a runway centerline, dashes shrinking away from the dot. -->
+  <symbol id="w4" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M20 22 C52 18 74 36 74 60"/>
+    <g fill="var(--glyph)" opacity=".55">
+      <rect x="12" y="77.5" width="13" height="5" rx="2.5"/>
+      <rect x="29" y="77.5" width="11" height="5" rx="2.5"/>
+      <rect x="44" y="77.5" width="8" height="5" rx="2.5"/>
+    </g>
+    <circle cx="74" cy="80" r="8.5" fill="var(--glyph)"/>
+  </symbol>
+  <!-- E. The ping on a horizon line. -->
+  <symbol id="w5" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="13" stroke-linecap="round" d="M16 20 C48 16 70 30 70 52"/>
+    <path fill="none" stroke="var(--glyph)" opacity=".4" stroke-width="4.5" stroke-linecap="round" d="M12 74 H88"/>
+    <circle cx="70" cy="74" r="6.5" fill="var(--glyph)"/>
+    <circle cx="70" cy="74" r="13" fill="none" stroke="var(--glyph)" opacity=".55" stroke-width="3.5"/>
+    <circle cx="70" cy="74" r="20" fill="none" stroke="var(--glyph)" opacity=".28" stroke-width="3.5"/>
+  </symbol>
+  <!-- F. Heavier original, for small sizes. -->
+  <symbol id="w6" viewBox="0 0 100 100">
+    <path fill="none" stroke="var(--glyph)" stroke-width="17" stroke-linecap="round" d="M20 24 C50 20 72 36 72 58"/>
+    <path fill="none" stroke="var(--glyph)" opacity=".4" stroke-width="6" stroke-linecap="round" d="M14 82 H86"/>
+    <circle cx="72" cy="82" r="10.5" fill="var(--glyph)"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <h1>Asha app icon options</h1>
+  <p class="lede">Five directions for the iOS icon. They share Disha's violet tile and white glyph, so the two apps read as family. Each is shown light and dark, then at the sizes where it has to work: 29 pt in Settings up to 88 pt.</p>
+
+  <div class="recommend">
+    <p class="label">recommendation</p>
+    <p><strong>Option 3, Arc and dot</strong>, or Option 1 if you want the closest link to Disha. Option 3 has one shape and holds up at 29 pt. Option 1 carries the layered land and the plane, but the dotted trail disappears below 60 pt.</p>
+  </div>
+
+  <h2>Options</h2>
+  <p class="lede">Reference first: Disha as it ships.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <h2>Option 3 variations</h2>
+  <p class="lede">Same idea, six changes. The original is first. 3a and 3d bring in the flight or Disha's land. 3b, 3c and 3e add a ping, layers or a route. 3f is the same arc, bigger. Check each at 29 pt before you choose.</p>
+  <div class="grid" id="vgrid"></div>
+
+  <h2>Original and ping, round two</h2>
+  <p class="lede">Six more that start from the original or 3b. Original first, then 3b for reference.</p>
+  <div class="grid" id="wgrid"></div>
+
+  <h2>On a Home Screen</h2>
+  <p class="lede">Each option next to Disha and other apps (grey squares).</p>
+  <div class="homes" id="homes"></div>
+</div>
+
+<script>
+const OPTIONS = [
+  { id: "disha", name: "Disha (reference)", desc: "Layered ridges and the trail D, on solid violet. The look to sit beside." },
+  { id: "o1", name: "1. Approach", tag: "closest to Disha", desc: "The same layered land, with a plane coming in on a dotted glide path." },
+  { id: "o2", name: "2. Runway A", desc: "The A is a runway in perspective: two edges meeting at the horizon, with a centerline." },
+  { id: "o3", name: "3. Arc and dot", tag: "recommended", pick: true, desc: "A glide path curving down onto a landing mark on the horizon. One idea, big shapes." },
+  { id: "o4", name: "4. Descent", desc: "A large plane nosing down toward a single band of land. The most literal." },
+  { id: "o5", name: "5. Heavy A", desc: "A chunky A in the style of Disha's option B, with a wing-shaped counter." },
+];
+const icon = (id, size, theme) =>
+  `<div class="icon ${theme}" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" role="img" aria-label="${id}"><rect width="100" height="100" fill="var(--tile)"/><use href="#${id}" width="100" height="100"/></svg></div>`;
+
+document.getElementById("grid").innerHTML = OPTIONS.map(o => `
+  <article class="card${o.pick ? " pick" : ""}">
+    <div class="row">
+      <figure>${icon(o.id, 120, "light")}<span class="label">light</span></figure>
+      <figure>${icon(o.id, 120, "dark")}<span class="label">dark</span></figure>
+    </div>
+    <div>
+      <h3>${o.name}${o.tag ? `<span class="tag">${o.tag}</span>` : ""}</h3>
+      <p>${o.desc}</p>
+    </div>
+    <div class="sizes" aria-label="Sizes">
+      ${[88, 60, 40, 29].map(s => icon(o.id, s, "light")).join("")}
+    </div>
+  </article>`).join("");
+
+const others = ["Maps", "Mail", "Notes"];
+const home = (id, theme) => `<div class="home">
+  <figure>${icon(id, 56, theme)}<figcaption>Asha</figcaption></figure>
+  <figure>${icon("disha", 56, theme)}<figcaption>Disha</figcaption></figure>
+  ${others.map(n => `<figure><div class="ph" style="width:56px;height:56px"></div><figcaption>${n}</figcaption></figure>`).join("")}
+</div>`;
+document.getElementById("homes").innerHTML = OPTIONS.filter(o => o.id !== "disha").map(o =>
+  `<figure style="margin:0"><span class="label">${o.name}</span><div style="display:flex;gap:.75rem;margin-top:.5rem">${home(o.id, "light")}</div></figure>`).join("");
+
+const VARIANTS = [
+  { id: "v0", name: "3. Original", pick: true, desc: "Arc, landing mark and horizon line." },
+  { id: "v1", name: "3a. Plane lands", desc: "The plane takes the place of the dot, nose down on the horizon." },
+  { id: "v2", name: "3b. Ping", desc: "The landing mark sends out rings." },
+  { id: "v3", name: "3c. Layers", desc: "Three glide paths at 100, 50 and 28 percent, the same layering as Disha's ranges." },
+  { id: "v4", name: "3d. On the land", desc: "The arc touches down on Disha's layered land. The closest sibling to Disha." },
+  { id: "v5", name: "3e. Route", desc: "A ring for where the flight starts, a dashed path, a solid dot where it lands." },
+  { id: "v6", name: "3f. Bold", desc: "A thicker arc entering from off the edge. Strongest at 29 pt." },
+];
+document.getElementById("vgrid").innerHTML = VARIANTS.map(o => `
+  <article class="card${o.pick ? " pick" : ""}">
+    <div class="row">
+      <figure>${icon(o.id, 120, "light")}<span class="label">light</span></figure>
+      <figure>${icon(o.id, 120, "dark")}<span class="label">dark</span></figure>
+    </div>
+    <div><h3>${o.name}</h3><p>${o.desc}</p></div>
+    <div class="sizes" aria-label="Sizes">${[88, 60, 40, 29].map(z => icon(o.id, z, "light")).join("")}</div>
+  </article>`).join("");
+
+const ROUND2 = [
+  { id: "v0", name: "3. Original", pick: true, desc: "Arc, landing mark and horizon line." },
+  { id: "v2", name: "3b. Ping", desc: "Two rings around the landing mark, no horizon line." },
+  { id: "w1", name: "A. One ring", desc: "The original with a single ring on the dot. The smallest step from either." },
+  { id: "w2", name: "B. Ripples", desc: "The rings lie flat on the ground, so the ping reads as a landing." },
+  { id: "w3", name: "C. Flare", desc: "The path comes down and levels out along the ground, as a plane does on landing." },
+  { id: "w4", name: "D. Runway dashes", desc: "The horizon line becomes a runway centerline, dashes shrinking away from the dot." },
+  { id: "w5", name: "E. Ping on the line", desc: "3b's two rings, with the original's horizon line back." },
+  { id: "w6", name: "F. Heavy original", desc: "The original with thicker strokes, for small sizes." },
+];
+document.getElementById("wgrid").innerHTML = ROUND2.map(o => `
+  <article class="card${o.pick ? " pick" : ""}">
+    <div class="row">
+      <figure>${icon(o.id, 120, "light")}<span class="label">light</span></figure>
+      <figure>${icon(o.id, 120, "dark")}<span class="label">dark</span></figure>
+    </div>
+    <div><h3>${o.name}</h3><p>${o.desc}</p></div>
+    <div class="sizes" aria-label="Sizes">${[88, 60, 40, 29].map(z => icon(o.id, z, "light")).join("")}</div>
+  </article>`).join("");
+</script>
+</body>
+</html>

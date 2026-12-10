@@ -1,0 +1,101 @@
+# Builds site/ as a static export (Next.js) and deploys it to GitHub Pages. In the repo settings, Pages source must be
+# "GitHub Actions". Modeled on disha-trails' deploy-site.yml.
+# It runs on a push to main that touches the site, when update-data.yml or backfill.yml call it after new data, and by hand.
+# The airports' data files are not taken from main: the `data` branch holds the current <code>/data.json for each airport
+# and they are laid over site/public/data/<code>.json before the build. The list of airports the site offers
+# (site/public/data/airports.json) is rebuilt from the files that are there, because the build reads it. Until the branch
+# exists, the snapshot committed in site/public/data/ is deployed.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'airports/**'
+      - '.github/workflows/deploy.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer run replaces a queued one, but a running deploy finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    env:
+      # The site's address with any base path. Set the repo variable for a custom domain.
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://hikaya-io.github.io/asha' }}
+      # Every page is noindex until this repo variable is "true" (see site/.env.example).
+      NEXT_PUBLIC_ALLOW_INDEXING: ${{ vars.NEXT_PUBLIC_ALLOW_INDEXING }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Use the data files from the data branch
+        working-directory: .
+        run: |
+          rc=0
+          git ls-remote --exit-code --heads origin data > /dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git fetch --depth=1 origin data
+            n=0
+            for code in $(python3 -I pipeline/airports.py list); do
+              if git cat-file -e "FETCH_HEAD:$code/data.json" 2>/dev/null; then
+                git show "FETCH_HEAD:$code/data.json" > "site/public/data/$code.json"
+                echo "Using $code/data.json from the data branch: $(wc -c < "site/public/data/$code.json") bytes"
+                n=$((n + 1))
+              else
+                echo "::warning::The data branch has no $code/data.json, so $code keeps the snapshot in main (if any)."
+              fi
+            done
+            [ "$n" -gt 0 ] || { echo "::error::The data branch has no data file for any airport."; exit 1; }
+          elif [ "$rc" = 2 ]; then
+            echo "::notice::No data branch yet, deploying the site/public/data/ files that are in main."
+          else
+            echo "::error::Could not list the data branch (git ls-remote exit $rc)."
+            exit 1
+          fi
+      - name: List the airports that have data
+        working-directory: .
+        run: python3 -I pipeline/airports.py index site/public/data/airports.json site/public/data
+      # The base path is the site URL's path: /asha on github.io, empty on a custom domain.
+      - name: Set base path
+        run: |
+          case "$NEXT_PUBLIC_SITE_URL" in
+            https://*|http://*) ;;
+            *) echo "::error::NEXT_PUBLIC_SITE_URL must start with https:// (got '$NEXT_PUBLIC_SITE_URL')."; exit 1 ;;
+          esac
+          base_path=$(printf '%s' "$NEXT_PUBLIC_SITE_URL" | sed -E 's#^https?://[^/]+##; s#/+$##')
+          echo "NEXT_PUBLIC_BASE_PATH=$base_path" >> "$GITHUB_ENV"
+          echo "Base path: '${base_path}'"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: site/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

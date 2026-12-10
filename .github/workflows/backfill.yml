@@ -1,0 +1,223 @@
+# Backfill: pull a range of past days from the adsb.lol archive (for example the last 90), in parallel jobs, and merge
+# them into each airport's combined.csv on the `data` branch. Run it by hand from the Actions tab.
+#
+# Why a workflow: the archive cannot be queried. Each UTC day is one 3.5 GB tar with no index, so every day has to be
+# streamed once and reduced to the landings of every airport that needs the day (about 50 KB each). A day is streamed
+# once however many airports are listed, so add airports (a folder in airports/) before a big backfill. That is about 3 to 5 minutes a day on GitHub's machines,
+# so 90 days is about 320 GB streamed and 5 to 8 hours of runner time, split into jobs of `chunk` days that run side
+# by side. Each job stays well under the 6 hour job limit. Runner minutes are free in a public repo; in a private one
+# 90 days uses roughly a quarter to a third of the free plan's 2,000 monthly minutes.
+#
+# Use `replace` to redo days already in combined.csv after a change to step 1 or step 4 (2026-12-09: the arrival
+# rule changed and found about 8 percent more landings, so the seed days should be redone).
+name: Backfill data
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'First UTC day, YYYY-MM-DD'
+        required: true
+      to:
+        description: 'Last UTC day, YYYY-MM-DD. Empty means yesterday UTC.'
+        required: false
+        default: ''
+      chunk:
+        description: 'Days per parallel job'
+        required: false
+        default: '10'
+      airports:
+        description: 'Optional airport codes (folders in airports/) separated by spaces. Empty means all of them.'
+        required: false
+        default: ''
+      replace:
+        description: 'Redo days already in combined.csv'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Shares the group with the daily update, so the two never write the data branch at the same time.
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.plan.outputs.chunks }}
+    steps:
+      - name: Split the days into chunks
+        id: plan
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          CHUNK: ${{ inputs.chunk }}
+        run: |
+          python3 -I - <<'EOF' >> "$GITHUB_OUTPUT"
+          import datetime, json, os, sys
+          d = datetime.date.fromisoformat
+          a = d(os.environ['FROM'])
+          b = d(os.environ['TO']) if os.environ['TO'] else datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(1)
+          n = max(1, int(os.environ['CHUNK'] or 10))
+          if b < a: sys.exit('to is before from')
+          days = [str(a + datetime.timedelta(i)) for i in range((b - a).days + 1)]
+          chunks = [' '.join(days[i:i + n]) for i in range(0, len(days), n)]
+          if len(chunks) > 30: sys.exit('more than 30 jobs; raise chunk')
+          print('chunks=' + json.dumps(chunks))
+          print('%d days in %d jobs' % (len(days), len(chunks)), file=sys.stderr)
+          EOF
+
+  extract:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        days: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get standing-data
+        run: |
+          mkdir -p data/standing-data
+          curl -sfL --retry 3 https://codeload.github.com/vradarserver/standing-data/tar.gz/refs/heads/main \
+            | tar xz --strip-components=1 -C data/standing-data
+
+      # A day that fails or is not published is left out; the other days of the chunk still go through.
+      - name: Stream the days
+        continue-on-error: true
+        env:
+          ASHA_DATA_DIR: ${{ runner.temp }}/out
+          AIRPORTS: ${{ inputs.airports }}
+          DAYS: ${{ matrix.days }}
+        run: |
+          export ASHA_AIRPORTS="${AIRPORTS//,/ }"
+          bash pipeline/backfill.sh $DAYS
+
+      - name: Routes and aircraft types
+        id: rows
+        env:
+          OUT: ${{ runner.temp }}/out
+        run: |
+          shopt -s nullglob
+          first=""
+          for dir in "$OUT"/*/; do
+            code=$(basename "$dir")
+            legs=("$dir"legs/arrivals_legs_*.jsonl)
+            [ ${#legs[@]} -eq 0 ] && continue
+            python3 pipeline/step4_routes_types.py data/standing-data "$code" "$dir/rows.csv" "${legs[@]}"
+            f=$(basename "${legs[0]}" .jsonl); first="${first:-${f#arrivals_legs_}}"
+          done
+          if [ -z "$first" ]; then echo "no days in this chunk"; echo "name=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "name=rows-$first" >> "$GITHUB_OUTPUT"
+
+      # one rows.csv per airport, in <code>/rows.csv inside the artifact
+      - uses: actions/upload-artifact@v7
+        if: ${{ steps.rows.outputs.name != '' }}
+        with:
+          name: ${{ steps.rows.outputs.name }}
+          path: ${{ runner.temp }}/out/*/rows.csv
+          retention-days: 7
+
+  merge:
+    needs: extract
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # to push the data branch
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Get the data branch
+        id: branch
+        run: |
+          mkdir data-branch
+          rc=0
+          git ls-remote --exit-code --heads origin data > /dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git fetch --depth=1 origin data
+            git archive FETCH_HEAD | tar -x -C data-branch
+            echo "old_tree=$(git rev-parse 'FETCH_HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" = 2 ]; then
+            echo "No data branch yet, starting from each airport's seed in airports/<code>/."
+            echo "old_tree=none" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Could not list the data branch (git ls-remote exit $rc)."
+            exit 1
+          fi
+
+      - name: Get standing-data
+        run: |
+          mkdir -p data/standing-data
+          curl -sfL --retry 3 https://codeload.github.com/vradarserver/standing-data/tar.gz/refs/heads/main \
+            | tar xz --strip-components=1 -C data/standing-data
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rows-*
+          path: ${{ runner.temp }}/rows
+
+      - name: Merge and rebuild
+        env:
+          ASHA_DATA_DIR: ${{ github.workspace }}/data-branch
+          ASHA_STANDING: ${{ github.workspace }}/data/standing-data
+          REPLACE: ${{ inputs.replace && '--replace' || '' }}
+          ROWS: ${{ runner.temp }}/rows
+        run: |
+          shopt -s nullglob
+          any=0
+          for code in $(python3 -I pipeline/airports.py list); do
+            files=("$ROWS"/*/"$code"/rows.csv)
+            [ ${#files[@]} -gt 0 ] || { echo "$code: no rows in this backfill"; continue; }
+            any=1
+            mkdir -p "data-branch/$code"
+            # an airport that is new on the data branch starts from its seed, when it has one
+            seed="airports/$code/$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['seed'])" "airports/$code/airport.json")"
+            [ -s "data-branch/$code/combined.csv" ] || [ ! -s "$seed" ] || cp "$seed" "data-branch/$code/combined.csv"
+            python3 pipeline/merge_rows.py "data-branch/$code/combined.csv" $REPLACE "${files[@]}"
+            ASHA_SITE_JSON="$PWD/site/public/data/$code.json" python3 pipeline/clean.py "$code" "data-branch/$code/combined.csv"
+            cp "site/public/data/$code.json" "data-branch/$code/data.json"
+          done
+          [ "$any" = 1 ] || { echo "::error::No chunk produced rows."; exit 1; }
+          cp pipeline/DATA-LICENSE.txt data-branch/DATA-LICENSE.txt
+
+      - name: Publish the data branch
+        id: publish
+        env:
+          OLD_TREE: ${{ steps.branch.outputs.old_tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd data-branch
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if [ "$(git write-tree)" = "$OLD_TREE" ]; then
+            echo "Nothing changed."; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git commit -q -m "Backfill data, $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Report days that did not come through
+        if: ${{ needs.extract.result != 'success' }}
+        run: echo "::warning::Some extract jobs failed. Their days are missing; rerun those dates with the daily workflow's dates input."
+
+  deploy:
+    needs: merge
+    if: ${{ !cancelled() && needs.merge.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
