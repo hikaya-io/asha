@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import { Analytics } from '@/components/Analytics'
+import { CookieBanner } from '@/components/CookieBanner'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { HelpMenu } from '@/components/layout/HelpMenu'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { getAirportList } from '@/lib/airport-list'
+import { GTM_ID, REQUIRE_CONSENT } from '@/lib/analytics'
 import { ALLOW_INDEXING, getSiteUrl } from '@/lib/seo'
 import './globals.css'
 
@@ -67,6 +70,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <SiteFooter />
           <HelpMenu defaultAirport={airports[0]?.code ?? ''} />
+          {/* No container ID, no analytics, so nothing to choose. The banner shows only with the gate on. */}
+          {GTM_ID && (
+            <>
+              {REQUIRE_CONSENT && <CookieBanner />}
+              <Analytics />
+            </>
+          )}
         </ThemeProvider>
       </body>
     </html>

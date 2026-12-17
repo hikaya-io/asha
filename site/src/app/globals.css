@@ -12,6 +12,7 @@
 @import '../styles/hikaya-tokens.css';
 /* dark: follows the .dark class that next-themes sets, not only the system setting. */
 @custom-variant dark (&:where(.dark, .dark *));
+
 /* The roles below as Tailwind colors, for the shared components that use utilities. */
 @theme inline {
   --color-bg: var(--bg);
@@ -25,6 +26,7 @@
   --color-accent-text: var(--accent-text);
   --font-sans: var(--font-body);
 }
+
 /* Light values. --faint, --muted, --line-strong and --danger come from hikaya-tokens.css. */
 :root {
   --bg: #fafafa;
@@ -43,6 +45,7 @@
   --header-h: 3.75rem;
   color-scheme: light;
 }
+
 /* Dark values (--faint, --muted and --danger come from hikaya-tokens.css). */
 .dark {
   --bg: #18181b;
@@ -58,6 +61,7 @@
   --glass-fill: rgb(24 24 27 / 0.7);
   color-scheme: dark;
 }
+
 /* Without JavaScript no class is set: follow the system setting, as the legacy page did. */
 @media (prefers-color-scheme: dark) {
   :root:not(.light):not(.dark) {
@@ -75,6 +79,7 @@
     color-scheme: dark;
   }
 }
+
 * {
   box-sizing: border-box;
 }
@@ -252,6 +257,7 @@ a:hover {
   right: 1.5rem;
   bottom: 1.5rem;
 }
+
 .help-button {
   display: flex;
   align-items: center;
@@ -267,18 +273,22 @@ a:hover {
   cursor: pointer;
   transition: transform .15s;
 }
+
 .help-button:hover {
   transform: scale(1.08);
 }
+
 .help-button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .help-button {
     transition: none;
   }
 }
+
 .help-list {
   position: absolute;
   z-index: 60;
@@ -294,6 +304,7 @@ a:hover {
   background: var(--bg);
   box-shadow: 0 8px 24px rgb(0 0 0 / .12);
 }
+
 .help-list a {
   display: block;
   padding: .625rem .75rem;
@@ -302,15 +313,18 @@ a:hover {
   font-size: .875rem;
   text-decoration: none;
 }
+
 .help-list a:hover,
 .help-list a:focus-visible {
   background: var(--line);
 }
+
 .help-note {
   padding: .5rem .75rem;
   color: var(--faint);
   font-size: .75rem;
 }
+
 /* Phones: the section links get their own row under the logo and scroll sideways if they must. */
 @media (max-width: 639px) {
   :root {
@@ -786,6 +800,7 @@ kbd {
   font-weight: 500;
   color: var(--ink);
 }
+
 .verdict-why {
   margin: .5rem 0 0;
   color: var(--ink);
@@ -891,6 +906,7 @@ kbd {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
 .chart svg[data-pointer]:focus-visible {
   outline: none;
 }
@@ -954,6 +970,69 @@ select,
   border-color: var(--faint);
 }
 
+/* The table filters draw their own chevron, so the space right of it matches the .75rem on the left. */
+.filter select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right calc(.75rem + 4px) center,
+    right .75rem center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.filter select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  cursor: default;
+  color: var(--faint);
+  border-color: var(--line);
+}
+
+.filter-search {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+.filter-search input {
+  font: inherit;
+  font-size: .875rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: .5rem;
+  min-height: 2.5rem;
+  padding: 0 .75rem;
+  width: 100%;
+}
+
+.filter-search input::placeholder {
+  color: var(--faint);
+}
+
+.filter-search input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: .75rem 0 0;
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
 .day-summary li {
   margin-top: .25rem;
   color: var(--muted);
@@ -1000,6 +1079,7 @@ svg .axis-title {
   font-family: var(--font-mono);
   font-size: 11px;
 }
+
 /* At 390 px the time-axis title is 330 px wide and the plot is 358, so 11 px clipped its end. */
 @media (max-width: 479px) {
   svg .axis-title {
@@ -1153,14 +1233,11 @@ th.num {
 .site-footer {
   margin-top: 4rem;
   border-top: 1px solid var(--line);
-  padding: 1.25rem 0 2.5rem;
+  padding: 1.5rem 0;
   color: var(--faint);
   font-size: .8125rem;
 }
 
-.site-footer p {
-  margin: 0 0 .375rem;
-}
 
 .footer-row {
   display: flex;
@@ -1172,6 +1249,29 @@ th.num {
 
 .footer-row p {
   margin: 0;
+}
+
+/* "cookie settings" is a button, so it matches the footer's links: same font, size, color and underline. */
+.site-footer .link-btn {
+  font: inherit;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.site-footer .link-btn:hover {
+  color: var(--accent-text);
+  text-decoration-color: currentColor;
+}
+
+/* Room for the help button fixed in the bottom-right corner (1.5rem in, 3rem wide), so it never covers the links.
+   From 1280 px the page margin already clears it. */
+@media (max-width: 1279px) {
+  .site-footer .footer-row {
+    padding-right: 5rem;
+  }
 }
 
 .made-by {
@@ -1298,18 +1398,24 @@ th.num {
     right: auto;
   }
 
-  /* The tips sit off the right edge and widened the page to 562 px. A tile in the right column opens leftward. A chart
-     tip spans its chart block, just under the title row. */
+  /* The tips sit off the right edge and widened the page to 562 px. A tile in the right column opens leftward. */
   .tile:nth-child(even) .tip {
     left: auto;
     right: -.5rem;
   }
+}
+
+/* A chart tip spans its chart block, just under the title row. Up to 819 px the chart tips ran past the right edge
+   and the page scrolled sideways, so this holds until the two-column layout at 900 px. */
+@media (max-width: 899px) {
   .chart-block {
     position: relative;
   }
+
   .chart-block .tipwrap {
     position: static;
   }
+
   .chart-block .tip {
     top: auto;
     left: 0;
@@ -1402,10 +1508,12 @@ th.num {
   grid-column: 1 / -1;
   min-width: 0;
 }
+
 .buf-hint svg {
   display: block;
   max-width: 100%;
 }
+
 /* Landing date and its holiday note */
 .field-date .lbl {
   display: inline-flex;
@@ -1446,6 +1554,31 @@ th.num {
 
 .flights-split .table-tall {
   max-height: 22rem;
+  overflow-x: hidden;
+}
+/* The flights table fits its box and wraps its cells instead of scrolling sideways. */
+.flights-split table {
+  min-width: 0;
+}
+.flights-split th {
+  white-space: normal;
+}
+.flights-split th,
+.flights-split td {
+  padding-right: .5rem;
+}
+/* On phones every column has to fit in the box, so the table text and spacing shrink. */
+@media (max-width: 639px) {
+  .flights-split table {
+    font-size: .75rem;
+  }
+  .flights-split th {
+    font-size: .625rem;
+    padding-right: .25rem;
+  }
+  .flights-split td {
+    padding-right: .25rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -1506,9 +1639,6 @@ th.num {
     grid-area: 2 / 1;
   }
 
-  .flights-split table {
-    min-width: 34rem;
-  }
 }
 
 .map-block {
@@ -1694,6 +1824,7 @@ th.num {
   background: var(--accent);
   margin: 0 .3rem;
 }
+
 .sw-you {
   height: .75rem;
   width: 0;
@@ -1716,20 +1847,25 @@ th.num {
   border-top: 2px dashed var(--danger);
 }
 
-#flight-table tbody tr[data-o] {
+#flight-table tbody tr[data-o],
+#all-table tbody tr[data-cs] {
   cursor: pointer;
 }
 
 #flight-table tbody tr:hover td,
-#flight-table tbody tr:focus td {
+#flight-table tbody tr:focus td,
+#all-table tbody tr[data-cs]:hover td,
+#all-table tbody tr[data-cs]:focus td {
   background: var(--surface);
 }
 
-#flight-table tbody tr:focus {
+#flight-table tbody tr:focus,
+#all-table tbody tr:focus {
   outline: none;
 }
 
-#flight-table tbody tr:focus-visible td {
+#flight-table tbody tr:focus-visible td,
+#all-table tbody tr:focus-visible td {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
@@ -1738,7 +1874,8 @@ th.num {
   box-shadow: inset 0 -2px 0 var(--ink);
 }
 
-#flight-table tbody tr.mine td {
+#flight-table tbody tr.mine td,
+#all-table tbody tr.mine td {
   color: var(--accent-text);
   font-weight: 500;
 }
@@ -1780,18 +1917,88 @@ th.num {
 .airport-select[hidden] {
   display: none;
 }
+
 .faq-item {
   border-top: 1px solid var(--line);
   padding: .5rem 0;
 }
+
 .faq-item:last-child {
   border-bottom: 1px solid var(--line);
 }
+
 .faq-item summary {
   cursor: pointer;
   font-weight: 500;
 }
+
 .faq-item p,
 .faq-item ul {
   margin: .5rem 0 0;
+}
+
+.cookie-banner {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: 1rem max(1rem, calc((100vw - 72rem) / 2));
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: .8125rem;
+}
+.cookie-banner p {
+  margin: 0;
+  max-width: 48rem;
+}
+.cookie-banner a,
+.cookie-dialog a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.cookie-title {
+  color: var(--ink);
+  font-weight: 700;
+  margin-bottom: .25rem !important;
+}
+.cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.cookie-dialog {
+  margin: auto;
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: .875rem;
+}
+.cookie-dialog::backdrop {
+  background: rgb(0 0 0 / .4);
+}
+.cookie-dialog h2 {
+  margin: 0 0 .5rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+.cookie-row {
+  display: flex;
+  gap: .75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.cookie-row input {
+  margin-top: .2rem;
+  accent-color: var(--accent);
+}
+.cookie-row strong {
+  display: block;
+  color: var(--ink);
 }

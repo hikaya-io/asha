@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { ManageCookiesButton } from '@/components/ManageCookiesButton'
 import { Container } from '@/components/Container'
+import { GTM_ID } from '@/lib/analytics'
 import { publicPath } from '@/lib/site'
 
 /** One row: "Made by Hikaya", then the data credit and links, or on the privacy page a link back. */
@@ -24,11 +26,23 @@ export function SiteFooter() {
         {privacy ? (
           <p>
             <Link href="/">Back to the check</Link>
+            {GTM_ID && (
+              <>
+                {' · '}
+                <ManageCookiesButton>manage cookies</ManageCookiesButton>
+              </>
+            )}
           </p>
         ) : (
           <p>
             <Link href="/privacy/#credits">data credits</Link> ·{' '}
             <Link href="/privacy/">privacy</Link>
+            {GTM_ID && (
+              <>
+                {' · '}
+                <ManageCookiesButton>manage cookies</ManageCookiesButton>
+              </>
+            )}
           </p>
         )}
       </Container>

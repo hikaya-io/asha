@@ -39,6 +39,8 @@ jobs:
       NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://hikaya-io.github.io/asha' }}
       # Every page is noindex until this repo variable is "true" (see site/.env.example).
       NEXT_PUBLIC_ALLOW_INDEXING: ${{ vars.NEXT_PUBLIC_ALLOW_INDEXING }}
+      # The GTM container (GTM-…). Empty means no analytics and no "manage cookies" (site/src/lib/analytics.ts).
+      NEXT_PUBLIC_GTM_ID: ${{ vars.NEXT_PUBLIC_GTM_ID }}
     steps:
       - uses: actions/checkout@v7
         with:

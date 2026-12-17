@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildCsv,
   confReason,
-  csvCell,
-  csvFileName,
   dayText,
   findFlight,
   flightIndex,
@@ -11,6 +8,7 @@ import {
   holidayFor,
   localTime,
   matchingFlights,
+  searchFlights,
   normFlight,
   parseDate,
   parseTypedTime,
@@ -80,9 +78,6 @@ describe('helpers (golden)', () => {
     for (const c of g.pctText) expect(pctText(c.p), String(c.p)).toBe(c.v)
     for (const c of g.dayText) expect(dayText(c.n), String(c.n)).toBe(c.v)
   })
-  it('csvCell', () => {
-    for (const c of g.csvCell) expect(csvCell(c.v), String(c.v)).toBe(c.out)
-  })
   it('confReason', () => {
     for (const c of g.confReason) expect(confReason(c.note), c.note).toEqual(c.v)
   })
@@ -96,25 +91,24 @@ describe('behavior the goldens do not cover', () => {
     expect(WAIT_RECOVERY_MIN).toBe(60)
   })
 
-  it('buildCsv writes a BOM, a header and CRLF rows', () => {
-    const rows = matchingFlights(data.flights, 'international', '0').slice(0, 2)
-    const text = buildCsv(rows)
-    expect(
-      text.startsWith(
-        '\ufeffdate,weekday,local_time,flight,from,country,aircraft,seats,class,confidence,note\r\n',
-      ),
-    ).toBe(true)
-    expect(text.endsWith('\r\n')).toBe(true)
-    expect(text.split('\r\n')).toHaveLength(4)
-    expect(text.split('\r\n')[1].startsWith(`${rows[0].day},Monday,`)).toBe(true)
-  })
-
-  it('filters by class and weekday and names the file', () => {
+  it('filters by class and weekday', () => {
     const all = matchingFlights(data.flights, 'all', 'all')
     expect(all).toHaveLength(data.flights.length)
     const mon = matchingFlights(data.flights, 'cargo', '0')
     expect(mon.every((f) => f.cls === 'cargo' && weekdayOf(f.day) === 0)).toBe(true)
-    expect(csvFileName('sgn', 'cargo', '0')).toBe('sgn-flights-cargo-mon.csv')
-    expect(csvFileName('sgn', 'all', 'all')).toBe('sgn-flights-all.csv')
+  })
+  it('searches every word of the query across the row, by callsign or flight number', () => {
+    const all = matchingFlights(data.flights, 'all', 'all')
+    expect(searchFlights(all, '  ', data.airlines)).toBe(all)
+    const f = all.find((x) => x.cs && flightNo(x.cs, data.airlines) !== x.cs)!
+    const iata = flightNo(f.cs, data.airlines)
+    for (const q of [f.cs, iata.toLowerCase()]) {
+      const hits = searchFlights(all, q, data.airlines)
+      expect(hits, q).toContain(f)
+    }
+    const both = searchFlights(all, iata + ' ' + f.day, data.airlines)
+    expect(both.length).toBeGreaterThan(0)
+    expect(both.every((x) => x.day === f.day)).toBe(true)
+    expect(searchFlights(all, 'zz-no-such-flight', data.airlines)).toHaveLength(0)
   })
 })

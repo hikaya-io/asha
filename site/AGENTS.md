@@ -19,6 +19,7 @@ Run from `site/`, with Node 22 or newer and yarn.
 - `output: 'export'`, `trailingSlash`, `basePath` from `NEXT_PUBLIC_BASE_PATH`, images unoptimized (`next.config.mjs`, modeled on disha-trails).
 - One page per airport at `/<code>/`. `/` shows the default airport. `?a=<code>` redirects to `/<code>/`.
 - Airport data is JSON in `public/data/<code>.json`, fetched in the browser.
+- Analytics: Google Analytics through GTM, on by default with an opt-out in the footer's "manage cookies", only when `NEXT_PUBLIC_GTM_ID` is set at build time. See `../docs/analytics.md`.
 - Match the legacy look first. Placeholder tokens in `src/app/globals.css` copy the values in `legacy/styles.css`.
 
 ## Files

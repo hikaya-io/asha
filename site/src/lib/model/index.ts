@@ -1,5 +1,5 @@
 export * from './constants'
-export * from './csv'
+export * from './table'
 export * from './dates'
 export * from './days'
 export * from './evaluate'

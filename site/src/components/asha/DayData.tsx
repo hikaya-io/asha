@@ -1,26 +1,42 @@
 'use client'
 import { useMemo, useState } from 'react'
 import {
-  MAX_ROWS,
+  PAGE_SIZE,
   WD_NAMES,
-  buildCsv,
   buildDaySummary,
-  csvFileName,
   localTime,
   matchingFlights,
   nf,
+  searchFlights,
   weekdayOf,
 } from '@/lib/model'
 import type { Asha } from './useAsha'
 
-/** Every flight in the data: an average day for each weekday, then a filterable table and a CSV download of it. */
+/** Every flight in the data: an average day for each weekday, then a table to filter, search and page through. */
 export function DayData({ a }: { a: Asha }) {
-  const { airport, data } = a
+  const { airport, data, st, idx } = a
   const [cls, setCls] = useState('international')
   const [wd, setWd] = useState('all')
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(0)
   const summary = useMemo(() => buildDaySummary(data.flights), [data.flights])
-  const list = useMemo(() => matchingFlights(data.flights, cls, wd), [data.flights, cls, wd])
-  const shown = list.slice(0, MAX_ROWS)
+  const list = useMemo(
+    () => searchFlights(matchingFlights(data.flights, cls, wd), query, data.airlines),
+    [data.flights, data.airlines, cls, wd, query],
+  )
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
+  const at = Math.min(page, pages - 1)
+  const shown = list.slice(at * PAGE_SIZE, (at + 1) * PAGE_SIZE)
+  const first = list.length ? at * PAGE_SIZE + 1 : 0
+  // A row of a flight in the index is a link to the inputs: picking it sets the flight there, as typing it would.
+  function pick(cs: string) {
+    if (!idx[cs]) return
+    a.chooseFlight(cs)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document
+      .getElementById('inputs')
+      ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }
   // Average day for each weekday, using only days with no gaps (a gap would undercount arrivals).
   const { byWeekday, complete } = useMemo(() => {
     const days = data.days || []
@@ -44,18 +60,6 @@ export function DayData({ a }: { a: Asha }) {
     })
     return { byWeekday: rows, complete: use.length }
   }, [data.days, summary])
-
-  function downloadCsv() {
-    const blob = new Blob([buildCsv(list)], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = csvFileName(airport.code, cls, wd)
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
 
   return (
     <>
@@ -116,14 +120,28 @@ export function DayData({ a }: { a: Asha }) {
       <div className="filters">
         <div className="filter">
           <label htmlFor="f-cls">class</label>
-          <select id="f-cls" value={cls} onChange={(e) => setCls(e.target.value)}>
+          <select
+            id="f-cls"
+            value={cls}
+            onChange={(e) => {
+              setCls(e.target.value)
+              setPage(0)
+            }}
+          >
             <option value="international">International</option>
             <option value="all">All</option>
           </select>
         </div>
         <div className="filter">
           <label htmlFor="f-day">weekday</label>
-          <select id="f-day" value={wd} onChange={(e) => setWd(e.target.value)}>
+          <select
+            id="f-day"
+            value={wd}
+            onChange={(e) => {
+              setWd(e.target.value)
+              setPage(0)
+            }}
+          >
             <option value="all">All days</option>
             {WD_NAMES.map((n, i) => (
               <option key={n} value={i}>
@@ -132,20 +150,31 @@ export function DayData({ a }: { a: Asha }) {
             ))}
           </select>
         </div>
-        <button type="button" id="dl-csv" className="btn" onClick={downloadCsv}>
-          Download CSV ({nf(list.length)} rows)
-        </button>
+        <div className="filter filter-search">
+          <label htmlFor="f-search">search</label>
+          <input
+            id="f-search"
+            type="search"
+            value={query}
+            placeholder="e.g. VJ821, DOH, A321"
+            autoComplete="off"
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setPage(0)
+            }}
+          />
+        </div>
       </div>
       <p className="chart-summary" id="all-count" aria-live="polite">
-        {list.length > MAX_ROWS
-          ? 'Showing the first ' +
-            nf(MAX_ROWS) +
+        {list.length
+          ? 'Flights ' +
+            nf(first) +
+            ' to ' +
+            nf(first + shown.length - 1) +
             ' of ' +
             nf(list.length) +
-            ' matching flights. Download the CSV to get all ' +
-            nf(list.length) +
-            '.'
-          : 'Showing all ' + nf(list.length) + ' matching flights.'}
+            '. Pick a row to check that flight.'
+          : 'No flights match.'}
       </p>
       <div className="table-wrap table-tall" tabIndex={0} role="region" aria-labelledby="all-title">
         <table id="all-table">
@@ -167,28 +196,65 @@ export function DayData({ a }: { a: Asha }) {
           </thead>
           <tbody>
             {shown.length ? (
-              shown.map((f, i) => (
-                <tr key={i}>
-                  <td>{WD_NAMES[weekdayOf(f.day)].slice(0, 3)}</td>
-                  <td>{localTime(f)}</td>
-                  <td>{f.cs || 'No flight number'}</td>
-                  <td>{f.origin || 'Unknown'}</td>
-                  <td>{f.country}</td>
-                  <td>{(f.type || 'Unknown') + (f.wide ? ' (wide)' : '')}</td>
-                  <td className="num">{f.seats != null ? nf(f.seats) : ''}</td>
-                  <td>{f.cls}</td>
-                  <td>{f.conf}</td>
-                  <td>{f.note}</td>
-                </tr>
-              ))
+              shown.map((f, i) => {
+                const known = !!(f.cs && idx[f.cs])
+                return (
+                  <tr
+                    key={i}
+                    data-cs={known ? f.cs : undefined}
+                    tabIndex={known ? 0 : undefined}
+                    className={known && f.cs === st.fl ? 'mine' : undefined}
+                    onClick={known ? () => pick(f.cs) : undefined}
+                    onKeyDown={
+                      known
+                        ? (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              pick(f.cs)
+                            }
+                          }
+                        : undefined
+                    }
+                  >
+                    <td>{WD_NAMES[weekdayOf(f.day)].slice(0, 3)}</td>
+                    <td>{localTime(f)}</td>
+                    <td>{f.cs || 'No flight number'}</td>
+                    <td>{f.origin || 'Unknown'}</td>
+                    <td>{f.country}</td>
+                    <td>{(f.type || 'Unknown') + (f.wide ? ' (wide)' : '')}</td>
+                    <td className="num">{f.seats != null ? nf(f.seats) : ''}</td>
+                    <td>{f.cls}</td>
+                    <td>{f.conf}</td>
+                    <td>{f.note}</td>
+                  </tr>
+                )
+              })
             ) : (
               <tr>
-                <td colSpan={10}>No flights match these filters.</td>
+                <td colSpan={10}>No flights match these filters and search.</td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      {pages > 1 && (
+        <nav className="pager" aria-label="Flights table pages">
+          <button type="button" className="btn" disabled={at === 0} onClick={() => setPage(at - 1)}>
+            Previous
+          </button>
+          <span>
+            Page {at + 1} of {nf(pages)}
+          </span>
+          <button
+            type="button"
+            className="btn"
+            disabled={at >= pages - 1}
+            onClick={() => setPage(at + 1)}
+          >
+            Next
+          </button>
+        </nav>
+      )}
     </>
   )
 }
